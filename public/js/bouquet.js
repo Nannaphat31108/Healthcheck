@@ -70,6 +70,24 @@
     return `<g class="leaf" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${side > 0 ? 60 : -60})"><path d="M0 0C6 -6 7 -18 0 -26C-7 -18 -6 -6 0 0Z" fill="url(#pg-leaf)" stroke="#557a40" stroke-width=".6"/><path d="M0 -2V-23" stroke="#557a40" stroke-width=".5" opacity=".6"/></g>`;
   }
 
+  /* A complete, static bouquet drawn from data — used for the mobile preview,
+     the result card and the journal. items: [{ id, slot }] */
+  EC.bouquetSVG = function (items, deco, cls = '') {
+    EC.ensureFlowerDefs();
+    const wp = EC.WRAPS.find(x => x.id === deco?.wrap) || EC.WRAPS[0];
+    const rb = EC.RIBBONS.find(x => x.id === deco?.ribbon) || EC.RIBBONS[0];
+    const fill = items.length ? fillerSVG(deco?.filler || EC.FILLERS[0].id) : '';
+    const flowers = items.map(({ id, slot }) => {
+      const f = EC.FLOWERS.find(x => x.id === id); if (!f) return '';
+      const [hx, hy] = SLOTS[slot % SLOTS.length];
+      return `<path d="${stemPath(hx, hy)}" fill="none" stroke="url(#stemG)" stroke-width="2.4" stroke-linecap="round"/>${slot % 2 ? leaf(hx, hy, hx < 150 ? -1 : 1) : ''}
+        <g transform="translate(${hx} ${hy}) scale(1.18)">${EC.flowerHead(f.flower)}</g>`;
+    }).join('');
+    return `<svg viewBox="0 20 300 330" class="bq-static ${cls}" role="img" aria-label="ช่อดอกไม้ความรู้สึก"
+      style="--wp-back:${wp.back};--wp-front:${wp.front};--wp-line:${wp.line};--wp-print:${wp.print ? 'inline' : 'none'}">
+      ${wrapBack}<g class="filler on">${fill}</g>${flowers}${wrapFront}${ribbonSVG(rb).replace(/rbG/g, 'rbS' + rb.id)}</svg>`;
+  };
+
   EC.renderBouquet = function (w) {
     EC.ensureFlowerDefs();
     const cards = EC.FLOWERS.map(f => `
@@ -108,11 +126,13 @@
             <span class="tag-note">เลือกได้หลายดอก</span>
             <h2 class="step-h">ขณะสอนเด็กออทิสติก คุณรู้สึกอย่างไรบ้าง?</h2>
             <p class="step-sub">แตะดอกไม้ที่ตรงกับความรู้สึก ดอกไม้จะเติบโตขึ้นมาในช่อของคุณ</p>
+            <div class="bq-mirror" aria-live="polite"><div class="bm-svg"></div><span class="bm-label">ช่อของฉันตอนนี้</span></div>
             <div class="flower-grid">${cards}</div>
           </section>
           <section class="step-card vintage" data-step="1">
             <h2 class="step-h">ตกแต่งช่อดอกไม้ในแบบของคุณ</h2>
-            <p class="step-sub">เลือกกระดาษห่อ โบว์ และดอกไม้แซม — ช่อดอกไม้ทางขวาจะเปลี่ยนตามทันที</p>
+            <p class="step-sub">เลือกกระดาษห่อ โบว์ และดอกไม้แซม — ช่อดอกไม้จะเปลี่ยนตามทันที</p>
+            <div class="bq-mirror" aria-live="polite"><div class="bm-svg"></div><span class="bm-label">ช่อของฉันตอนนี้</span></div>
             ${deco}
           </section>
           <section class="step-card" data-step="2">
@@ -123,6 +143,7 @@
           <section class="step-card" data-step="3">
             <h2 class="step-h">ทบทวนช่อดอกไม้ของคุณ</h2>
             <p class="step-sub">มองช่อดอกไม้อีกครั้ง แล้วเชื่อมโยงว่าสิ่งกระตุ้นใดทำให้เกิดความรู้สึกใด</p>
+            <div class="bq-result" id="bqResult"></div>
             <div class="bq-recap" id="bqRecap"></div>
             <textarea class="ta big" id="bqNote" rows="4" maxlength="500" placeholder="เช่น เมื่อเด็กไม่ตอบสนอง ฉันรู้สึกกังวล แต่เมื่อเด็กทำกิจกรรมสำเร็จ ฉันรู้สึกภูมิใจ..."></textarea>
           </section>
@@ -187,6 +208,7 @@
       EC.$('#bqFiller').innerHTML = fillerSVG(deco.filler);
       EC.$('#bqFiller').classList.toggle('on', chosen.size > 0);
       if (pop) { const rib = EC.$('#bqRibbon .ribbon'); rib.classList.add('boing-svg'); svg.classList.remove('glow'); void svg.getBoundingClientRect(); svg.classList.add('glow'); }
+      if (typeof refreshMirrors === 'function') refreshMirrors(pop);
     }
     [['#bqWrap', 'wrap'], ['#bqRib', 'ribbon'], ['#bqFill', 'filler']].forEach(([sel, key]) => {
       EC.$(sel).addEventListener('click', e => {
@@ -238,7 +260,18 @@
       setTimeout(() => c.el.remove(), EC.reduceMotion() ? 0 : 420);
       updateUI();
     }
+    // live copies of the bouquet inside the step cards (shown on small screens)
+    const items = () => [...chosen.entries()].map(([id, v]) => ({ id, slot: v.slot }));
+    function refreshMirrors(flash) {
+      const html = EC.bouquetSVG(items(), deco);
+      EC.$$('.bq-mirror').forEach(m => {
+        EC.$('.bm-svg', m).innerHTML = html;
+        m.classList.toggle('empty', !chosen.size);
+        if (flash) { m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); }
+      });
+    }
     function updateUI() {
+      refreshMirrors(true);
       EC.$('#bqEmpty').classList.toggle('hide', chosen.size > 0);
       EC.$('#bqFiller').classList.toggle('on', chosen.size > 0);
       EC.$('#bqChips').innerHTML = chosen.size ? [...chosen.keys()].map(id => `<button type="button" class="chip" style="background:${byId(id).tag}" data-rm="${id}">${byId(id).name} <span aria-hidden="true">×</span></button>`).join('') : '<span class="muted">—</span>';
@@ -322,7 +355,7 @@
 
     const picked = () => EC.$$('.tchip[aria-pressed="true"]', trigBox).map(b => b.textContent);
     const decoNames = () => ({ wrap: EC.WRAPS.find(x => x.id === deco.wrap).name, ribbon: EC.RIBBONS.find(x => x.id === deco.ribbon).name, filler: EC.FILLERS.find(x => x.id === deco.filler).name });
-    EC.stepper(EC.$('#bqSteps'), {
+    const st = EC.stepper(EC.$('#bqSteps'), {
       steps: [
         { title: 'เลือกดอกไม้ความรู้สึก', hint: 'แตะเลือก <b>ดอกไม้</b> ที่ตรงกับความรู้สึกขณะสอน (เลือกได้หลายดอก) แล้วดูดอกไม้เติบโตในช่อ', validate: () => EC.need.pick(chosen.size, 'กรุณาเลือกดอกไม้อย่างน้อย 1 ดอก 🌸') },
         { title: 'ตกแต่งช่อดอกไม้', hint: 'เลือก <b>กระดาษห่อ โบว์ และดอกไม้แซม</b> ตามความชอบของคุณ' },
@@ -331,6 +364,15 @@
           enter: () => {
             const pos = new Set(EC.TRIGGERS_POS), neg = new Set(EC.TRIGGERS_NEG);
             const grp = (fn, cls) => picked().filter(fn).map(t => `<span class="chip ${cls}">${EC.esc(t)}</span>`).join(' ') || '<span class="muted">—</span>';
+            const dn = decoNames();
+            EC.$('#bqResult').innerHTML = `<div class="res-card">
+              <div class="res-pic">${EC.bouquetSVG(items(), deco)}</div>
+              <div class="res-info"><h3>${EC.icon('sparkle')} ผลลัพธ์ช่อดอกไม้ความรู้สึกของฉัน</h3>
+                <ul class="res-legend">${items().map(({ id }) => `<li>${EC.flowerIcon(byId(id).flower, 36)}<span><b>${byId(id).name}</b><small>${byId(id).ex}</small></span></li>`).join('')}</ul>
+                <p class="res-deco">${EC.icon('palette')} ${dn.wrap} · ${dn.ribbon} · ${dn.filler === 'ไม่ใส่' ? 'ไม่มีดอกไม้แซม' : dn.filler}</p>
+                <div class="res-edit"><button type="button" class="btn ghost sm" data-goto="0">${EC.icon('pencil')} แก้ไขดอกไม้</button><button type="button" class="btn ghost sm" data-goto="1">${EC.icon('pencil')} แก้ไขการตกแต่ง</button></div>
+              </div></div>`;
+            EC.$$('#bqResult [data-goto]').forEach(b => b.addEventListener('click', () => st.show(+b.dataset.goto, true)));
             EC.$('#bqRecap').innerHTML = `<p><b>ดอกไม้ (ความรู้สึก):</b> ${[...chosen.keys()].map(id => `<span class="chip" style="background:${byId(id).tag}">${byId(id).name}</span>`).join(' ')}</p>
               <p><b>สิ่งที่ทำให้รู้สึกดี:</b> ${grp(t => pos.has(t), 'pos')}</p><p><b>สิ่งที่ทำให้หนักใจ:</b> ${grp(t => neg.has(t), 'neg')}</p><p><b>สิ่งกระตุ้นของฉัน:</b> ${grp(t => !pos.has(t) && !neg.has(t), '')}</p>`;
           },

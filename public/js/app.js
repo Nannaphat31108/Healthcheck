@@ -148,6 +148,7 @@
     }
     if (e.kind === 'summary') return (d.mood ? `<p><b>ความรู้สึกท้ายสัปดาห์:</b> ${chips([d.mood])}</p>` : '') + para('สิ่งที่ได้เรียนรู้:', d.text) + para('ดูแลตัวเองสัปดาห์หน้า:', d.care);
     let h = '';
+    if (e.week === 2 && e.kind === 'a1' && d.ids?.length && EC.bouquetSVG) h += `<div class="bq-thumb">${EC.bouquetSVG(d.ids.map((id, i) => ({ id, slot: i })), d.deco)}</div>`;
     if (d.img) h += `<img class="thumb" src="${d.img}" alt="ภาพจากกิจกรรม ${EC.esc(e.title)}">`;
     if (d.emotions?.length) h += `<p><b>อารมณ์:</b> ${chips(d.emotions)}</p>`;
     if (d.signals?.length) h += `<p><b>สัญญาณ:</b> ${chips(d.signals)}</p>`;
@@ -470,6 +471,9 @@
     EC.toast(nx ? `ขั้นตอนถัดไปของคุณ: <b>สัปดาห์ที่ ${nx.w} · ${EC.stepShort[nx.i]}</b> 🌿` : 'คุณทำครบทั้ง 8 สัปดาห์แล้ว 🎉');
   });
 
+  // expose the (wrapping) top bar height so sticky elements sit just below it
+  const setTopH = () => document.documentElement.style.setProperty('--topbar-h', (EC.$('.topbar').offsetHeight + 6) + 'px');
+  setTopH(); window.addEventListener('resize', setTopH);
   window.addEventListener('hashchange', route);
   EC.hydrateIcons(document);
   EC.boot().then(() => {

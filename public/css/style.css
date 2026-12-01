@@ -1172,3 +1172,31 @@ body.on-login .mainnav, body.on-login .top-icons { visibility: hidden; }
 .word-row .word-btn { max-width: 100%; }
 .sel-tools button { width: 32px; height: 32px; }
 @media (max-width: 960px) { .nb-wrap { grid-template-columns: 1fr; } }
+
+/* ---------- week 2: live mini bouquet (small screens) + result ---------- */
+.bq-mirror { display: none; }
+@media (max-width: 960px) {
+  .bq-mirror { display: flex; align-items: center; gap: 10px; position: sticky; top: 64px; z-index: 20; margin: 0 -6px 12px;
+    background: rgba(251, 245, 234, .96); backdrop-filter: blur(4px); border: 1.5px solid #eadcc5; border-radius: 16px; padding: 4px 12px; box-shadow: 0 6px 14px -8px rgba(90, 64, 50, .4); }
+  .bq-mirror .bm-svg { width: 104px; flex: none; }
+  .bq-mirror .bm-svg svg { width: 100%; height: auto; display: block; }
+  .bq-mirror .bm-label { font-family: var(--font-h); font-size: .9rem; color: var(--ink-2); }
+  .bq-mirror.empty .bm-label::after { content: ' — ยังไม่มีดอกไม้'; }
+  .bq-mirror.flash .bm-svg { animation: boing .5s; }
+}
+.bq-static { width: 100%; height: auto; display: block; }
+.res-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; align-items: center; background: #fbf5ea; border: 1.5px solid #eadcc5; border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+.res-pic { background: radial-gradient(circle at 50% 35%, #fffaf2, #f3e6d3 75%); border-radius: 16px; padding: 8px; animation: rise .6s cubic-bezier(.3, 1.4, .5, 1); }
+.res-info h3 { display: flex; gap: 6px; align-items: center; font-size: 1.15rem; margin-bottom: 8px; }
+.res-legend { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.res-legend li { display: flex; gap: 8px; align-items: center; }
+.res-legend b { display: block; font-family: var(--font-h); }
+.res-legend small { color: var(--ink-2); font-size: .78rem; }
+.res-deco { margin: 6px 0; color: var(--ink-2); font-size: .9rem; display: flex; gap: 6px; align-items: center; }
+.res-edit { display: flex; gap: 6px; flex-wrap: wrap; }
+.bq-thumb { width: 200px; background: #fbf5ea; border-radius: 14px; padding: 6px; margin: 6px 0; }
+@media (max-width: 720px) { .res-card { grid-template-columns: 1fr; } .res-pic { max-width: 300px; margin: 0 auto; } }
+
+@media (max-width: 960px) {
+  .bq-mirror { top: var(--topbar-h, 112px); }
+}
