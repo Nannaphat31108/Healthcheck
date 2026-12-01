@@ -1200,3 +1200,11 @@ body.on-login .mainnav, body.on-login .top-icons { visibility: hidden; }
 @media (max-width: 960px) {
   .bq-mirror { top: var(--topbar-h, 112px); }
 }
+
+/* ---------- week 1: live mini mortar (small screens) + result picture ---------- */
+.st-static { width: 100%; height: auto; display: block; }
+.st-mirror .bm-svg { width: 120px; }
+.st-mirror .bm-label { font-size: .85rem; line-height: 1.45; }
+.st-mirror .bm-label::after { content: none !important; }
+.plate-pic { max-width: 300px; margin: 6px auto 4px; background: radial-gradient(circle at 50% 30%, #fffaf0, #fbefdc 70%); border-radius: 16px; padding: 8px 12px; animation: rise .6s cubic-bezier(.3, 1.4, .5, 1); }
+.st-thumb { background: radial-gradient(circle at 50% 30%, #fffaf0, #fbefdc 70%); }

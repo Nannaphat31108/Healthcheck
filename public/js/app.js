@@ -148,6 +148,7 @@
     }
     if (e.kind === 'summary') return (d.mood ? `<p><b>ความรู้สึกท้ายสัปดาห์:</b> ${chips([d.mood])}</p>` : '') + para('สิ่งที่ได้เรียนรู้:', d.text) + para('ดูแลตัวเองสัปดาห์หน้า:', d.care);
     let h = '';
+    if (e.week === 1 && e.kind === 'a1' && d.emotions?.length && EC.somtamSVG) { const ids = EC.SOMTAM.filter(s => d.emotions.includes(EC.EMO[s.id])).map(s => s.id); if (ids.length) h += `<div class="bq-thumb st-thumb">${EC.somtamSVG(ids, { signals: (d.signals || []).length, mixed: true })}</div>`; }
     if (e.week === 2 && e.kind === 'a1' && d.ids?.length && EC.bouquetSVG) h += `<div class="bq-thumb">${EC.bouquetSVG(d.ids.map((id, i) => ({ id, slot: i })), d.deco)}</div>`;
     if (d.img) h += `<img class="thumb" src="${d.img}" alt="ภาพจากกิจกรรม ${EC.esc(e.title)}">`;
     if (d.emotions?.length) h += `<p><b>อารมณ์:</b> ${chips(d.emotions)}</p>`;

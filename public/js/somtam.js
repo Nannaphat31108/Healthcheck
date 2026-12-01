@@ -43,6 +43,30 @@
       <g>${shreds}</g></svg>`;
   };
 
+  /* A static picture of the mortar with the chosen ingredients — used for the
+     live preview on phones, the review step and the journal. */
+  const inner = (s) => s.replace(/^\s*<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  EC.somtamSVG = function (ids, opts = {}) {
+    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const lvl = Math.min(1, ids.length * 3 / 18), h = 10 + lvl * 34;
+    let shreds = '';
+    for (let i = 0; i < 22; i++) {
+      const x = 55 + r() * 190, y = 100 - r() * h * .8, len = 18 + r() * 20, a = (-35 + r() * 70) * Math.PI / 180;
+      shreds += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(len * Math.cos(a)).toFixed(1)} ${(len * Math.sin(a)).toFixed(1)}" stroke="${['#d9ec9c', '#c6e27f', '#e8f3b8', '#b9d96d'][i % 4]}" stroke-width="4.5" stroke-linecap="round"/>`;
+    }
+    const pieces = ids.flatMap((id, k) => [0, 1, 2].map(j => {
+      const def = EC.SOMTAM.find(s => s.id === id); if (!def) return '';
+      const n = k * 3 + j, dx = ((n * 47) % 170) - 85, edge = Math.abs(dx) / 88;
+      const y = 100 - h * (1 - edge * edge) * (.45 + r() * .5) + r() * 8, sz = opts.mixed ? 34 : 42;
+      return `<g transform="translate(${(150 + dx - sz / 2).toFixed(1)} ${(y - sz / 2).toFixed(1)}) rotate(${(r() * 120 - 60).toFixed(0)} ${sz / 2} ${sz / 2}) scale(${(sz / 60).toFixed(3)})">${inner(EC.ingredient(def.ing, 60))}</g>`;
+    })).join('');
+    const sprinkles = Array.from({ length: Math.min(30, (opts.signals || 0) * 6) }, () => `<circle cx="${(90 + r() * 120).toFixed(1)}" cy="${(100 - h * .6 + r() * h * .6).toFixed(1)}" r="1.6" fill="${['#d79b4e', '#a8572f', '#f4c64e'][Math.floor(r() * 3)]}"/>`).join('');
+    return `<svg viewBox="20 ${Math.round(40 - h * .4)} 260 ${Math.round(200 + h * .4)}" class="st-static" role="img" aria-label="ส้มตำความรู้สึก">
+      ${inner(mortarBack)}
+      <path d="M40 104C70 ${100 - h} 110 ${96 - h} 150 ${94 - h}S236 ${100 - h} 262 104z" fill="#cfe68e" stroke="#9cbf55" stroke-width="1.6"/>${shreds}
+      ${pieces}${sprinkles}${inner(mortarFront)}</svg>`;
+  };
+
   EC.renderSomtam = function (w) {
     const cards = EC.SOMTAM.map(s => `
       <button type="button" class="emo-card" data-id="${s.id}" aria-pressed="false">
@@ -65,11 +89,13 @@
           <section class="step-card" data-step="0">
             <h2 class="step-h">ช่วงการสอนที่ผ่านมา คุณรู้สึกอย่างไรบ้าง?</h2>
             <p class="step-sub">แตะการ์ดความรู้สึก แล้ววัตถุดิบจะถูกโยนลงครก (เลือกได้หลายข้อ)</p>
+            <div class="bq-mirror st-mirror" aria-live="polite"><div class="bm-svg"></div><span class="bm-label"></span></div>
             <div class="emo-grid">${cards}</div>
           </section>
           <section class="step-card" data-step="1">
             <h2 class="step-h">ตอนนั้น ร่างกายของคุณส่งสัญญาณอะไรบ้าง?</h2>
             <p class="step-sub">ทุกสัญญาณที่เลือกจะกลายเป็นเครื่องปรุงโรยลงครก (เลือกได้หลายข้อ)</p>
+            <div class="bq-mirror st-mirror" aria-live="polite"><div class="bm-svg"></div><span class="bm-label"></span></div>
             <div class="sig-list" id="stSignals">${signals}</div>
           </section>
           <section class="step-card" data-step="2">
@@ -148,7 +174,25 @@
       return { x: (150 + dx) / 300 * 100, y: dy / 240 * 100, r: EC.rand(-60, 60) };
     }
 
+    const sigCount = () => EC.$$('#stSignals input:checked').length;
+    function refreshMirrors(flash) {
+      const ids = [...selected.keys()];
+      const html = EC.somtamSVG(ids, { signals: sigCount() });
+      const label = ids.length ? `ในครกตอนนี้: ${ids.map(id => EC.SOMTAM.find(s => s.id === id).ingName).join(' · ')}${sigCount() ? ` + เครื่องปรุง ${sigCount()} อย่าง` : ''}` : 'ครกของฉัน — ยังไม่มีวัตถุดิบ';
+      EC.$$('.st-mirror').forEach(m => {
+        EC.$('.bm-svg', m).innerHTML = html; EC.$('.bm-label', m).textContent = label;
+        if (flash) { m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); }
+      });
+    }
+    // on phones the real mortar may be scrolled away: throw toward the visible preview instead
+    function targetBox() {
+      const mr = mortar.getBoundingClientRect();
+      if (mr.bottom > 70 && mr.top < innerHeight - 40) return mr;
+      const m = EC.$$('.st-mirror .bm-svg').find(x => x.offsetParent);
+      return m ? m.getBoundingClientRect() : mr;
+    }
     function updateUI() {
+      refreshMirrors(true);
       const n = selected.size;
       EC.$('#stHint').classList.toggle('hide', n > 0);
       EC.$('#stStatus').innerHTML = n ? `ในครกมี <b>${n}</b> ความรู้สึก · ${[...selected.keys()].map(id => EC.SOMTAM.find(s => s.id === id).ingName).join(' · ')}` : 'ยังไม่มีวัตถุดิบในครก';
@@ -160,9 +204,9 @@
     function toss(fromEl, def, delay) {
       return new Promise(res => setTimeout(() => {
         const fr = fromEl.getBoundingClientRect();
-        const mr = mortar.getBoundingClientRect();
+        const mr = targetBox();
         const s = spot();
-        const size = mr.width * 0.15;
+        const size = Math.max(34, mr.width * 0.15);
         const sx = fr.left + fr.width / 2, sy = fr.top + fr.height / 2;
         const ex = mr.left + mr.width * s.x / 100, ey = mr.top + mr.height * s.y / 100;
         const peak = Math.min(sy, ey) - EC.rand(90, 150);
@@ -234,6 +278,7 @@
       const pieces = await Promise.all([0, 1, 2].map(i => toss(from, def, i * 120)));
       if (!selected.has(id)) { pieces.forEach(popOut); return; }
       selected.set(id, pieces);
+      refreshMirrors(true);
       redrawMound();
     }
 
@@ -244,6 +289,7 @@
     });
 
     // seasoning sprinkle when a body signal is ticked
+    EC.$('#stSignals').addEventListener('change', () => refreshMirrors(true));
     EC.$('#stSignals').addEventListener('change', e => {
       if (!e.target.checked || EC.reduceMotion()) return;
       if (pounded) setPounded(false);
@@ -312,6 +358,12 @@
         return;
       }
       busy = true;
+      // phones: bring the big mortar into view so the pounding can be watched
+      const sr = stage.getBoundingClientRect();
+      if (sr.top < 60 || sr.bottom > innerHeight) {
+        window.scrollTo({ top: sr.top + scrollY - 120, behavior: EC.reduceMotion() ? 'auto' : 'smooth' });
+        await new Promise(r => setTimeout(r, 600));
+      }
       stage.classList.add('pounding');
       EC.$('#stPound').disabled = true;
       const pin = EC.$('.pestle-in');
@@ -347,6 +399,7 @@
         <p class="step-sub">สำรวจอารมณ์และสัญญาณที่คุณเลือกอีกครั้ง ถ้าต้องการเปลี่ยน กด “แก้ไข” ได้ เมื่อพร้อมแล้วกดบันทึกเพื่อสิ้นสุดกิจกรรม</p>
         <div class="result-plate">
           <div class="plate-title">${EC.icon('sparkle')} ส้มตำความรู้สึกจานนี้ของฉัน</div>
+          <div class="plate-pic">${EC.somtamSVG(ids, { signals: sigs.length, mixed: true })}</div>
           <div class="review-row"><b>${EC.icon('heart')} อารมณ์ที่เลือก (${ids.length})</b><button type="button" class="btn ghost sm" data-goto="0">${EC.icon('pencil')} แก้ไข</button></div>
           <div class="plate-emos">${ids.map((id, i) => `<div class="plate-emo" style="--i:${i}">${EC.face(id, 54)}<b>${EC.EMO[id]}</b><small>${EC.SOMTAM.find(s => s.id === id).ingName}</small></div>`).join('')}</div>
           <div class="review-row"><b>${EC.icon('search')} สัญญาณในร่างกาย (${sigs.length})</b><button type="button" class="btn ghost sm" data-goto="1">${EC.icon('pencil')} แก้ไข</button></div>
