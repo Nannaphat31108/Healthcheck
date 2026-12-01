@@ -264,6 +264,7 @@ function entryText(e) {
   }
   const add = (k, v) => { if (v && (!Array.isArray(v) || v.length)) out.push(`${k}: ${Array.isArray(v) ? join(v) : v}`); };
   add('อารมณ์', d.emotions); add('สัญญาณ', d.signals); add('สิ่งกระตุ้น', d.triggers);
+  if (d.decoNames) add('การตกแต่งช่อ', [d.decoNames.wrap, d.decoNames.ribbon, d.decoNames.filler]);
   if (d.names) Object.entries({ keep: 'อยากเก็บไว้', unsure: 'ยังไม่รู้จะจัดการยังไง', drop: 'อยากวางลง' }).forEach(([k, t]) => add(t, d.names[k]));
   add('วิธีกำกับอารมณ์', d.strategies); add('ดาวแห่งการเรียนรู้', d.items);
   (d.meanings || []).forEach(m => add(m.name, m.v)); add('คำชวนคิด', (d.prompts || []).filter(Boolean));

@@ -106,6 +106,11 @@
   }
 
   const closing = (sess, cfg) => cfg.final && sess === 2;
+  const briefDesc = (p) => p.t === 'events' ? 'เลือกเหตุการณ์ในการสอนที่เกิดขึ้นจริง หรือเขียนเหตุการณ์ของคุณเองในช่อง “อื่น ๆ”'
+    : p.t === 'faces' ? 'แตะเลือกอารมณ์ที่เกิดขึ้น (เลือกได้หลายข้อ)'
+    : p.t === 'chips' ? (p.hint || (p.multi ? 'เลือกได้มากกว่า 1 ข้อ' : 'เลือก 1 ข้อ'))
+    : p.t === 'journal' ? 'อ่านคำถามชี้นำ แล้วเขียนบันทึกสะท้อนตนเอง'
+    : p.items ? `ตอบคำถาม ${p.items.length} ข้อ ให้ครบทุกข้อ` : 'เขียนคำตอบให้ครบทุกช่อง';
   EC.renderReflect = function (w, sess = 1) {
     const cfg = EC.REFLECT[w.n];
     const tabs = `<div class="sess-tabs" role="tablist">${w.sessions.map((t, i) => {
@@ -121,6 +126,9 @@
       ${cfg.note ? `<div class="goal-strip soft">${EC.icon('target')}<b>โปรดระลึก</b><span>${cfg.note}</span></div>` : ''}
       <div class="sess-bar">${EC.icon('calendar')}<b>เขียนสะท้อนตนเอง 2 ครั้งต่อสัปดาห์</b>${tabs}</div>
       <form class="reflect stepper" id="rf" novalidate>
+        ${EC.brief({ emoji: '✍️', title: `${w.acts[1].title} (ครั้งที่ ${sess})`, intro: `${cfg.intro} โดยทำตามขั้นตอนต่อไปนี้`,
+          steps: ps.map(p => [p.label, briefDesc(p)]).concat(closing(sess, cfg) ? [['ปิดโปรแกรม', 'ทบทวนและยืนยันการปิดโปรแกรม แล้วกดบันทึก']] : []) },
+          'การเขียนสะท้อนตนเองไม่มีคำตอบถูกหรือผิด ขอให้คุณครูเขียนจากประสบการณ์และความรู้สึกที่เกิดขึ้นจริง สั้น ๆ ได้')}
         ${EC.stepTrack(titles)}
         ${ps.map((p, i) => part(p, i).replace('<section class="rpart', `<section data-step="${i}" class="rpart`)).join('')}
         ${closing(sess, cfg) ? `<section class="closing" data-step="${ps.length}">${EC.art.stars()}<div><h3>สรุปการปิดโปรแกรม</h3><p>ฉันได้ทบทวนและสรุปการเรียนรู้ตลอด 8 สัปดาห์ และพร้อมนำสิ่งที่ได้ไปใช้ในการสอนต่อไป</p></div>

@@ -16,7 +16,7 @@
           <div class="mini-side l">${EC.ingredient('papaya', 46)}</div><div class="mini-side r">${EC.ingredient('lime', 34)}${EC.ingredient('chili', 34)}</div>
         </div>`;
       case 'bouquet':
-        return `<div class="mini-bouquet" aria-hidden="true">${['sunflower', 'hydrangea', 'bluebell', 'sakura', 'lily'].map((f, i) => `<span class="mb" style="--i:${i}">${EC.flowerIcon(f, 46)}</span>`).join('')}
+        return `<div class="mini-bouquet" aria-hidden="true">${['p_hydrangea', 'p_lily', 'p_delphinium', 'p_sakura', 'p_hibiscus'].map((f, i) => `<span class="mb" style="--i:${i}">${EC.flowerIcon(f, 46)}</span>`).join('')}
           <svg class="mb-wrap" viewBox="0 0 100 70"><path d="M15 10 50 68 85 10z" fill="#fbeedc" stroke="#5a4032" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="40" r="6" fill="#f2a9b4" stroke="#5a4032" stroke-width="1.6"/></svg></div>`;
       case 'timeline':
         return `<div class="mini-art">${EC.art.classroom()}</div>`;
@@ -151,6 +151,7 @@
     if (d.img) h += `<img class="thumb" src="${d.img}" alt="ภาพจากกิจกรรม ${EC.esc(e.title)}">`;
     if (d.emotions?.length) h += `<p><b>อารมณ์:</b> ${chips(d.emotions)}</p>`;
     if (d.signals?.length) h += `<p><b>สัญญาณ:</b> ${chips(d.signals)}</p>`;
+    if (d.decoNames) h += `<p><b>การตกแต่งช่อ:</b> ${chips([d.decoNames.wrap, d.decoNames.ribbon, d.decoNames.filler])}</p>`;
     if (d.triggers?.length) h += `<p><b>สิ่งกระตุ้น:</b> ${chips(d.triggers)}</p>`;
     if (d.names) h += Object.entries({ keep: 'อยากเก็บไว้', unsure: 'ยังไม่รู้จะจัดการยังไง', drop: 'อยากวางลง' }).map(([k, t]) => d.names[k]?.length ? `<p><b>${t}:</b> ${chips(d.names[k])}</p>` : '').join('');
     if (d.strategies?.length) h += `<p><b>วิธีกำกับอารมณ์:</b> ${chips(d.strategies)}</p>`;
@@ -173,6 +174,7 @@
     const inner = `
       ${EC.actHeader(w, 'ขั้นตอนสุดท้าย', 'บันทึกความรู้สึกท้ายสัปดาห์', `หลังจบกิจกรรมของสัปดาห์ที่ ${w.n} ลองหยุดสักครู่ แล้วบันทึกความรู้สึกและสิ่งที่ได้เรียนรู้ของคุณ`, EC.art.heartHands())}
       <div class="stepper" id="sumSt">
+        ${EC.briefFor('summary')}
         ${EC.stepTrack(['ตอนนี้ฉันรู้สึกอย่างไร', 'สิ่งที่ฉันได้เรียนรู้', 'ดูแลตัวเองสัปดาห์หน้า'])}
         <section class="step-card" data-step="0">
           <h2 class="step-h">ตอนนี้ หลังจบสัปดาห์ที่ ${w.n} ฉันรู้สึกอย่างไร?</h2>

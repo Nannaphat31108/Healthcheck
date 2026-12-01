@@ -139,6 +139,7 @@
       next.hidden = i === steps.length - 1; fin.hidden = i !== steps.length - 1;
       err.textContent = '';
       steps[i].enter?.();
+      const br = EC.$('.brief', root); if (br && i > 0 && !br.dataset.touched) br.open = false;
       if (scroll) {
         const top = EC.$('.step-banner', root).getBoundingClientRect().top + scrollY - 90;
         if (top < scrollY) window.scrollTo({ top, behavior: EC.reduceMotion() ? 'auto' : 'smooth' });

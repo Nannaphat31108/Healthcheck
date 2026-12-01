@@ -17,8 +17,36 @@
     mountain: `<path d="M4 48 22 18l10 14 8-10 16 26z" fill="#b9d59a" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 24l4-6 4 6" fill="#fff"/>`,
     flower: `<g transform="translate(30 26)">${EC.flowerHead('sakura')}</g><path d="M30 40v16" stroke="#6f9a45" stroke-width="3"/>`,
     bird: `<path d="M10 30q8-8 14 0 6-8 14 0" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`,
-    path: `<path d="M20 54c6-14 26-12 18-26S40 8 44 6" fill="none" stroke="#e8c48a" stroke-width="7" stroke-linecap="round"/>`
+    path: `<path d="M20 54c6-14 26-12 18-26S40 8 44 6" fill="none" stroke="#e8c48a" stroke-width="7" stroke-linecap="round"/>`,
+    // decoration-only stickers for the notebook
+    butterfly: `<path d="M30 30C22 12 6 10 8 24c1 8 12 10 22 6zM30 30c8-18 24-20 22-6-1 8-12 10-22 6zM30 30c-8 4-18 12-14 20 4 6 12-4 14-20zM30 30c8 4 18 12 14 20-4 6-12-4-14-20z" fill="#c3a6e6" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M30 18v28M30 18l-4-8M30 18l4-8" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`,
+    bow: `<path d="M30 30C20 18 6 18 8 30s16 10 22 0zM30 30c10-12 24-12 22 0s-16 10-22 0z" fill="#f2a9b4" stroke="${INK}" stroke-width="2.2"/><path d="M27 32l-8 18 6-2 3 5 4-21M33 32l8 18-6-2-3 5-4-21" fill="#f6bcc5" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="30" r="5" fill="#e98f9e" stroke="${INK}" stroke-width="2"/>`,
+    apple: `<path d="M30 20c-12-8-24 2-20 16 3 12 12 18 20 14 8 4 17-2 20-14 4-14-8-24-20-16z" fill="#ef6b5c" stroke="${INK}" stroke-width="2.2"/><path d="M30 20q0-8 5-12" stroke="${INK}" stroke-width="2.2" fill="none"/><path d="M33 14c6-6 14-4 14-2-4 6-10 6-14 2z" fill="#9cc26a" stroke="${INK}" stroke-width="1.8"/><ellipse cx="20" cy="30" rx="3" ry="5" fill="#fff" opacity=".5"/>`,
+    pencil: `<path d="M12 48 42 18l6 6-30 30-8 2z" fill="#f7d14b" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 18l4-4a4 4 0 0 1 6 6l-4 4z" fill="#f2a9b4" stroke="${INK}" stroke-width="2.2"/><path d="M12 48l-2 8 8-2z" fill="${INK}"/>`,
+    cup: `<path d="M12 22h30v16c0 8-6 12-15 12S12 46 12 38z" fill="#fff" stroke="${INK}" stroke-width="2.2"/><path d="M42 26c8 0 8 12 0 12" fill="none" stroke="${INK}" stroke-width="2.2"/><path d="M22 34c0-3 4-3 5 0 1-3 5-3 5 0 0 3-5 6-5 6s-5-3-5-6z" fill="#f28b8b"/><path d="M20 16q-3-5 0-9M28 16q-3-5 0-9M36 16q-3-5 0-9" stroke="#b9a48e" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    book: `<path d="M6 16c8-4 16-4 24 2 8-6 16-6 24-2v30c-8-4-16-4-24 2-8-6-16-6-24-2z" fill="#cfe0f2" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M30 18v30" stroke="${INK}" stroke-width="2"/>`,
+    music: `<path d="M22 44V14l24-6v30" fill="none" stroke="${INK}" stroke-width="2.6"/><ellipse cx="17" cy="44" rx="6" ry="5" fill="#8ec1ea" stroke="${INK}" stroke-width="2.2"/><ellipse cx="41" cy="38" rx="6" ry="5" fill="#8ec1ea" stroke="${INK}" stroke-width="2.2"/>`,
+    moon: `<path d="M38 8a22 22 0 1 0 14 34A18 18 0 0 1 38 8z" fill="#fbe7a1" stroke="${INK}" stroke-width="2.2"/><circle cx="26" cy="36" r="2.5" fill="#efd27a"/><circle cx="20" cy="26" r="1.8" fill="#efd27a"/>`,
+    smile: `<circle cx="30" cy="30" r="22" fill="#f7d14b" stroke="${INK}" stroke-width="2.4"/><circle cx="22" cy="26" r="2.8" fill="${INK}"/><circle cx="38" cy="26" r="2.8" fill="${INK}"/><path d="M20 36q10 10 20 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="16" cy="34" rx="3" ry="2" fill="#f28b8b" opacity=".7"/><ellipse cx="44" cy="34" rx="3" ry="2" fill="#f28b8b" opacity=".7"/>`,
+    plant: `<path d="M18 38h24l-4 16H22z" fill="#e9a37c" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M30 38V22" stroke="#6f9a45" stroke-width="2.4"/><path d="M30 26c-2-10-12-12-16-8 4 8 10 10 16 8zM30 22c2-10 12-14 18-10-4 8-12 12-18 10z" fill="#9cc26a" stroke="${INK}" stroke-width="2"/>`,
+    cat: `<path d="M12 50V22l8 8h20l8-8v28z" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 38q3 3 6 0M32 38q3 3 6 0" fill="none" stroke="${INK}" stroke-width="2"/><path d="M28 43l2 2 2-2" fill="none" stroke="${INK}" stroke-width="1.6"/><ellipse cx="20" cy="44" rx="3" ry="2" fill="#f7a9a0" opacity=".7"/><ellipse cx="40" cy="44" rx="3" ry="2" fill="#f7a9a0" opacity=".7"/>`,
+    clip: `<path d="M22 12v32a8 8 0 0 0 16 0V16a5 5 0 0 0-10 0v26" fill="none" stroke="#9aa3ad" stroke-width="3.2" stroke-linecap="round"/>`,
+    sparkle: `<path d="M30 6l5 17 17 5-17 5-5 17-5-17-17-5 17-5z" fill="#fde28a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M48 44l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f2a9b4"/>`,
+    balloon: `<ellipse cx="30" cy="24" rx="14" ry="17" fill="#8ec1ea" stroke="${INK}" stroke-width="2.2"/><path d="M28 41l2 3 2-3z" fill="${INK}"/><path d="M30 44q-6 6 0 12" stroke="${INK}" stroke-width="1.6" fill="none"/><ellipse cx="24" cy="18" rx="3" ry="5" fill="#fff" opacity=".55"/>`,
+    cherry: `<path d="M22 40q4-18 14-28M38 40q-2-18-2-28" stroke="#6f9a45" stroke-width="2.2" fill="none"/><circle cx="21" cy="44" r="8" fill="#e5483d" stroke="${INK}" stroke-width="2"/><circle cx="39" cy="44" r="8" fill="#e5483d" stroke="${INK}" stroke-width="2"/><path d="M36 12c6-4 12-2 12 0-4 4-8 4-12 0z" fill="#9cc26a" stroke="${INK}" stroke-width="1.6"/>`
   };
+  const NB_STICKERS = ['heart', 'star', 'sun', 'cloud', 'leaf', 'rainbow', 'flower', 'butterfly', 'bow', 'apple', 'pencil', 'cup', 'book', 'music', 'moon', 'smile', 'plant', 'cat', 'clip', 'sparkle', 'balloon', 'cherry'];
+  const NB_TAPES = [
+    ['stripe', 'ลายทาง', 'repeating-linear-gradient(45deg, #f6c9d3 0 6px, #fde8ec 6px 12px)'],
+    ['dots', 'ลายจุด', 'radial-gradient(circle, #fff 2px, transparent 2.5px) 0 0/10px 10px, #a9c7e8'],
+    ['check', 'ตาราง', 'repeating-linear-gradient(0deg, rgba(255,255,255,.55) 0 4px, transparent 4px 8px), repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 4px, transparent 4px 8px), #b9d59a'],
+    ['mustard', 'มัสตาร์ด', 'repeating-linear-gradient(90deg, #f2d38a 0 10px, #f7e2ad 10px 20px)'],
+    ['lilac', 'ไลแลค', 'radial-gradient(circle at 25% 50%, #fff 2.5px, transparent 3px) 0 0/14px 12px, #cdbfe3'],
+    ['kraft', 'คราฟต์', 'repeating-linear-gradient(90deg, rgba(120,80,40,.12) 0 2px, transparent 2px 6px), #d9b98e']
+  ];
+  const NB_WORDS = [['สู้ ๆ นะ', '#fbe2a8'], ['ทำได้ดีแล้ว', '#d8ebc6'], ['พักก่อนนะ', '#d6e4f5'], ['ภูมิใจในตัวเอง', '#f8d3da'], ['วันนี้ดีพอแล้ว', '#e8def5'], ['หายใจลึก ๆ', '#d2ece6'], ['ค่อยเป็นค่อยไป', '#f6dfc6'], ['ขอบคุณตัวเอง', '#fbd8c8']];
+  const NB_PAPERS = ['#fbf3e2', '#fde8ea', '#e6f0fa', '#eaf3dc', '#f1eafa', '#fff6d8'];
+  const NB_PATTERNS = [['lines', 'เส้นบรรทัด'], ['dots', 'จุด'], ['grid', 'ตาราง'], ['plain', 'เรียบ']];
   const sticker = (k, size = 44) => `<svg viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">${ST[k]}</svg>`;
   const stickerSVG = (k) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="120" height="120">${ST[k]}</svg>`;
 
@@ -49,13 +77,31 @@
     const sigs = ['ใจเต้นเร็ว', 'พูดเร็ว', 'เกร็งไหล่', 'หายใจตื้น'];
     const html = `${EC.actHeader(w, 1, 'ออกแบบสมุด', 'ออกแบบ “หน้าสมุดบันทึกประสบการณ์การสอน” เพื่อรวบรวมเหตุการณ์ อารมณ์ และสัญญาณที่เกิดขึ้นจากการสอนเด็กออทิสติกในวันนี้ โดยใช้ภาพ สี สติกเกอร์ และคำสำคัญตามความรู้สึกของคุณ', EC.art.notebook())}
       <div class="stepper" id="nbSt">
+      ${EC.briefFor('w3a1')}
       ${EC.stepTrack(['เหตุการณ์วันนี้', 'ความรู้สึกของฉัน', 'สิ่งที่เห็น / สิ่งที่คิด', 'สัญญาณในตัวเอง', 'สิ่งที่อยากจำไว้', 'ตกแต่งสมุด'])}
       <div class="nb-wrap">
         <div class="nb-tools panel" data-step="5">
-          <div class="tool-group"><b>${EC.icon('star')} สติกเกอร์</b><small>แตะเพื่อติด · ลากเพื่อย้าย · ดับเบิลคลิกเพื่อลบ</small>
-            <div class="stk-row">${Object.keys(ST).filter(k => !['path', 'raincloud', 'mountain', 'bird', 'wind', 'rain'].includes(k)).map(k => `<button type="button" class="stk" data-k="${k}" aria-label="สติกเกอร์ ${k}">${sticker(k, 34)}</button>`).join('')}</div></div>
-          <div class="tool-group"><b>${EC.icon('palette')} สีกระดาษ</b>
-            <div class="paper-row">${['#fbf3e2', '#fde8ea', '#e6f0fa', '#eaf3dc', '#f1eafa'].map((c, i) => `<button type="button" class="paper ${i ? '' : 'on'}" data-c="${c}" style="background:${c}" aria-label="สีกระดาษ ${i + 1}"></button>`).join('')}</div></div>
+          <div class="deco-tabs" role="tablist">
+            <button type="button" class="on" data-tab="stk">${EC.icon('star')} สติกเกอร์</button>
+            <button type="button" data-tab="tape">${EC.icon('layers')} เทปตกแต่ง</button>
+            <button type="button" data-tab="word">${EC.icon('chat')} คำให้กำลังใจ</button>
+            <button type="button" data-tab="paper">${EC.icon('palette')} กระดาษ</button>
+          </div>
+          <small class="muted">แตะเพื่อติดลงสมุด · ลากเพื่อย้าย · แตะชิ้นที่ติดแล้วเพื่อปรับขนาด/หมุน/ลบ</small>
+          <div class="deco-pane" data-pane="stk"><div class="stk-row">${NB_STICKERS.map(k => `<button type="button" class="stk" data-t="stk" data-k="${k}" aria-label="สติกเกอร์">${sticker(k, 34)}</button>`).join('')}</div></div>
+          <div class="deco-pane" data-pane="tape" hidden><div class="tape-row">${NB_TAPES.map(([k, n, bg]) => `<button type="button" class="stk tape-btn" data-t="tape" data-k="${k}" title="${n}"><i style="background:${bg}"></i><small>${n}</small></button>`).join('')}</div></div>
+          <div class="deco-pane" data-pane="word" hidden><div class="word-row">${NB_WORDS.map(([t, c]) => `<button type="button" class="stk word-btn" data-t="word" data-k="${t}" style="--wc:${c}">${t}</button>`).join('')}</div>
+            <form class="add-trig" id="nbWordAdd"><input maxlength="24" placeholder="เขียนคำของคุณเอง..." aria-label="คำให้กำลังใจของฉัน"><button type="submit" class="btn sm ghost">${EC.icon('plus')} ติด</button></form></div>
+          <div class="deco-pane" data-pane="paper" hidden>
+            <b class="mini-h">สีกระดาษ</b><div class="paper-row">${NB_PAPERS.map((c, i) => `<button type="button" class="paper ${i ? '' : 'on'}" data-c="${c}" style="background:${c}" aria-label="สีกระดาษ ${i + 1}"></button>`).join('')}</div>
+            <b class="mini-h">ลายกระดาษ</b><div class="pattern-row">${NB_PATTERNS.map(([k, n], i) => `<button type="button" class="pat ${i ? '' : 'on'} pat-${k}" data-p="${k}"><i></i><small>${n}</small></button>`).join('')}</div>
+          </div>
+          <div class="sel-tools" id="nbSel" hidden>
+            <b>ชิ้นที่เลือก</b>
+            <button type="button" data-act="smaller" title="ย่อ">−</button><button type="button" data-act="bigger" title="ขยาย">+</button>
+            <button type="button" data-act="rotl" title="หมุนซ้าย">↺</button><button type="button" data-act="rotr" title="หมุนขวา">↻</button>
+            <button type="button" data-act="front" title="นำมาไว้ด้านหน้า">⬆</button><button type="button" data-act="del" title="ลบ" class="danger">${EC.icon('trash')}</button>
+          </div>
         </div>
         <div class="notebook" id="nb">
           <div class="nb-page left">
@@ -85,26 +131,66 @@
     return EC.weekShell(w, 'a1', html);
   };
   EC.mountNotebook = function () {
-    const nb = EC.$('#nb'), layer = EC.$('#nbStk');
-    function addSticker(k, x, y, pop = true) {
+    const nb = EC.$('#nb'), layer = EC.$('#nbStk'), selBar = EC.$('#nbSel');
+    let selected = null, z = 1;
+    // a decoration item: sticker (t=stk), washi tape (t=tape) or word label (t=word)
+    function addSticker(k, x, y, pop = true, t = 'stk', rot, scale) {
       const s = document.createElement('div');
-      s.className = 'sticker' + (pop ? ' pop' : '');
-      s.dataset.k = k;
-      s.innerHTML = sticker(k, 54);
+      s.className = 'sticker deco-' + t + (pop ? ' pop' : '');
+      s.dataset.k = k; s.dataset.t = t;
+      if (t === 'stk') s.innerHTML = sticker(k, 54);
+      else if (t === 'tape') s.style.setProperty('--tape', (NB_TAPES.find(x => x[0] === k) || NB_TAPES[0])[2]);
+      else { s.textContent = k; s.style.setProperty('--wc', (NB_WORDS.find(x => x[0] === k) || ['', '#fbe2a8'])[1]); }
       const r = nb.getBoundingClientRect();
-      s.style.left = (x ?? EC.rand(20, r.width - 80)) + 'px';
-      s.style.top = (y ?? EC.rand(20, r.height - 80)) + 'px';
-      s.style.setProperty('--r', EC.rand(-18, 18) + 'deg');
+      s.style.left = (x ?? EC.rand(20, Math.max(40, r.width - 140))) + 'px';
+      s.style.top = (y ?? EC.rand(20, Math.max(40, r.height - 80))) + 'px';
+      s.style.setProperty('--r', (rot ?? EC.rand(-14, 14)).toFixed(1) + 'deg');
+      s.style.setProperty('--s', scale ?? 1);
+      s.style.zIndex = z++;
       layer.appendChild(s); draggable(s, nb);
+      s.addEventListener('pointerdown', () => select(s));
+      if (pop) select(s);
+      return s;
     }
-    EC.$$('.stk').forEach(b => b.addEventListener('click', () => {
-      addSticker(b.dataset.k);
+    function select(s) {
+      EC.$$('.sticker.sel', layer).forEach(x => x.classList.remove('sel'));
+      selected = s; if (s) s.classList.add('sel');
+      selBar.hidden = !s;
+    }
+    selBar.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b || !selected) return;
+      const sc = parseFloat(selected.style.getPropertyValue('--s')) || 1, ro = parseFloat(selected.style.getPropertyValue('--r')) || 0;
+      switch (b.dataset.act) {
+        case 'smaller': selected.style.setProperty('--s', Math.max(.5, sc - .15).toFixed(2)); break;
+        case 'bigger': selected.style.setProperty('--s', Math.min(2.5, sc + .15).toFixed(2)); break;
+        case 'rotl': selected.style.setProperty('--r', (ro - 15) + 'deg'); break;
+        case 'rotr': selected.style.setProperty('--r', (ro + 15) + 'deg'); break;
+        case 'front': selected.style.zIndex = z++; break;
+        case 'del': selected.remove(); select(null); break;
+      }
+    });
+    EC.$$('.nb-tools .stk').forEach(b => b.addEventListener('click', () => {
+      addSticker(b.dataset.k, null, null, true, b.dataset.t);
       const r = b.getBoundingClientRect(); EC.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 6, dist: 30, min: 4, max: 8 });
+    }));
+    EC.$('#nbWordAdd').addEventListener('submit', e => {
+      e.preventDefault(); const inp = EC.$('input', e.target), v = inp.value.trim(); if (!v) return;
+      addSticker(v, null, null, true, 'word'); inp.value = '';
+    });
+    EC.$$('.deco-tabs button').forEach(b => b.addEventListener('click', () => {
+      EC.$$('.deco-tabs button').forEach(x => x.classList.toggle('on', x === b));
+      EC.$$('.deco-pane').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
     }));
     EC.$$('.paper').forEach(b => b.addEventListener('click', () => {
       EC.$$('.paper').forEach(x => x.classList.toggle('on', x === b));
       nb.style.setProperty('--paper', b.dataset.c);
     }));
+    EC.$$('.pat').forEach(b => b.addEventListener('click', () => {
+      EC.$$('.pat').forEach(x => x.classList.toggle('on', x === b));
+      NB_PATTERNS.forEach(([k]) => nb.classList.toggle('pat-' + k, k === b.dataset.p));
+    }));
+    nb.classList.add('pat-lines');
+    nb.addEventListener('pointerdown', e => { if (!e.target.closest('.sticker')) select(null); });
     EC.$$('.nb-face').forEach(b => b.addEventListener('click', () => {
       const on = b.getAttribute('aria-pressed') !== 'true';
       b.setAttribute('aria-pressed', on);
@@ -116,7 +202,9 @@
       (prev.feelIds || []).forEach(f => EC.$(`.nb-face[data-f="${f}"]`)?.setAttribute('aria-pressed', 'true'));
       EC.$$('.nb-checks input').forEach(i => i.checked = (prev.signals || []).includes(i.value));
       if (prev.paper) EC.$(`.paper[data-c="${prev.paper}"]`)?.click();
-      (prev.stickers || []).forEach(s => addSticker(s.k, s.x, s.y, false));
+      if (prev.pattern) EC.$(`.pat[data-p="${prev.pattern}"]`)?.click();
+      (prev.stickers || []).forEach(s => addSticker(s.k, s.x, s.y, false, s.t || 'stk', s.r, s.s));
+      select(null);
       EC.$('#nbSigOther').value = (prev.signals || []).filter(x => !sigList().includes(x)).join(', ');
     }
     function sigList() { return EC.$$('.nb-checks input').map(i => i.value); }
@@ -129,14 +217,17 @@
         { title: 'สิ่งที่เห็น / สิ่งที่คิด', hint: 'แยก <b>สิ่งที่เห็นจริง</b> (ข้อเท็จจริง) ออกจาก <b>สิ่งที่คิด</b> (การตีความของคุณ)', validate: () => EC.need.texts([EC.$('#nbSee'), EC.$('#nbThink')], 'กรุณาเขียนทั้ง “สิ่งที่เห็น” และ “สิ่งที่คิด”') },
         { title: 'สัญญาณในตัวเอง', hint: 'เลือก <b>สัญญาณ</b> ที่สังเกตได้ในตัวเอง หรือพิมพ์เพิ่มเอง', validate: () => EC.need.pick(signals().length, 'กรุณาเลือกหรือเขียนสัญญาณอย่างน้อย 1 ข้อ') },
         { title: 'สิ่งที่อยากจำไว้', hint: 'เขียน <b>ข้อคิด</b> หรือสิ่งที่อยากจำไว้จากเหตุการณ์นี้ (สั้น ๆ)', validate: () => EC.need.text(EC.$('#nbMemo')) },
-        { title: 'ตกแต่งสมุด', hint: 'ตกแต่งหน้าสมุดด้วย <b>สติกเกอร์และสีกระดาษ</b> ตามความรู้สึกของคุณ แล้วกดบันทึก', enter: () => { if (!prev && !EC.$('.sticker', layer)) { addSticker('flower', 18, 260); addSticker('heart', null, 14); } } }
+        { title: 'ตกแต่งสมุด', hint: 'ตกแต่งหน้าสมุดด้วย <b>สติกเกอร์ เทปตกแต่ง คำให้กำลังใจ และลายกระดาษ</b> ตามความรู้สึกของคุณ แล้วกดบันทึก', enter: () => { if (!prev && !EC.$('.sticker', layer)) { addSticker('flower', 18, 260); addSticker('heart', null, 14); } } }
       ],
       onFinish() {
         const feelIds = EC.$$('.nb-face[aria-pressed="true"]').map(b => b.dataset.f);
         const data = {
           event: EC.$('#nbEvent').value.trim(), see: EC.$('#nbSee').value.trim(), think: EC.$('#nbThink').value.trim(), memo: EC.$('#nbMemo').value.trim(),
           feelIds, emotions: feelIds.map(f => EC.EMO[f]), signals: signals(),
-          paper: EC.$('.paper.on')?.dataset.c, stickers: EC.$$('.sticker', layer).map(s => ({ k: s.dataset.k, x: s.offsetLeft, y: s.offsetTop }))
+          paper: EC.$('.paper.on')?.dataset.c, pattern: EC.$('.pat.on')?.dataset.p,
+          stickers: EC.$$('.sticker', layer).sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0)).map(s => ({
+            t: s.dataset.t || 'stk', k: s.dataset.k, x: s.offsetLeft, y: s.offsetTop,
+            r: parseFloat(s.style.getPropertyValue('--r')) || 0, s: parseFloat(s.style.getPropertyValue('--s')) || 1 }))
         };
         EC.store.upsert({ week: 3, kind: 'a1', title: 'ออกแบบสมุด', data });
         const r = nb.getBoundingClientRect(); EC.burst(r.left + r.width / 2, r.top + 40, { count: 22, shapes: ['star', 'heart'], up: true, dist: 120 });
@@ -154,6 +245,7 @@
     const feels = ['กังวล', 'หงุดหงิด', 'เหนื่อยล้า', 'สงบ', 'มีหวัง', 'ภูมิใจ', 'ผิดหวัง', 'ตั้งใจ'];
     const html = `${EC.actHeader(w, 1, 'ปาสีความรู้สึก', 'เลือกสีที่แทนความรู้สึกของคุณในช่วงการสอนเด็กออทิสติก แล้วปาสีลงบนกระดาษเพื่อสร้างภาพความรู้สึกในวันนี้ — ไม่มีความหมายของสีที่ถูกหรือผิด', EC.art.paint())}
       <div class="stepper" id="pcSt">
+        ${EC.briefFor('w4a1')}
         ${EC.stepTrack(['เหตุการณ์ในการสอน', 'ปาสีความรู้สึก', 'ตอนนั้นฉันรู้สึก', 'ภาพนี้บอกอะไร'])}
         <section class="step-card" data-step="0">
           <h2 class="step-h">นึกถึงเหตุการณ์หนึ่งในการสอนเด็กออทิสติก</h2>
@@ -287,6 +379,7 @@
     const html = `${EC.actHeader(w, 1, 'เติมภาพความรู้สึกของฉัน', 'กิจกรรมนี้ช่วยให้ครูแสดงความรู้สึกของตนเองในปัจจุบันระหว่างการสอนเด็กออทิสติก ผ่านการวาดภาพและสัญลักษณ์ต่าง ๆ ในภาพทิวทัศน์ที่ผ่อนคลาย', EC.art.sky())}
       <div class="goal-strip">${EC.icon('target')}<b>เป้าหมาย</b><ul><li>เข้าใจและรู้เท่าทันความรู้สึกของตนเองขณะสอนเด็กออทิสติก</li><li>หยุดและเว้นจังหวะก่อนตอบสนองต่อพฤติกรรมของเด็ก</li><li>สังเกตสิ่งที่เด็กออทิสติกอาจกำลังสื่อสารผ่านพฤติกรรมของเขา</li></ul></div>
       <div class="stepper" id="fcSt">
+        ${EC.briefFor('w5a1')}
         ${EC.stepTrack(['เติมภาพความรู้สึก', 'สิ่งที่ฉันสื่อผ่านภาพ', 'คำชวนคิด'])}
         <div class="fill-grid" data-step="0">
           <section class="canvas-box"><canvas id="fc" width="900" height="640" aria-label="ภาพทิวทัศน์สำหรับเติมภาพ"></canvas><div class="canvas-hint" id="fcHint">เลือกสัญลักษณ์แล้วแตะบนภาพ หรือเลือกสีแล้วลากเพื่อระบาย</div></section>
@@ -406,6 +499,7 @@
   EC.renderBoxes = function (w) {
     const html = `${EC.actHeader(w, 1, 'กล่องความรู้สึกของฉัน', 'เลือก “ความรู้สึก” จากด้านซ้าย แล้วลากไปใส่ในกล่องที่ตรงกับความรู้สึกของคุณในช่วงนี้ จากประสบการณ์การสอนเด็กที่มีภาวะออทิซึมสเปกตรัม', EC.art.box())}
       <div class="stepper" id="bxSt">
+      ${EC.briefFor('w6a1')}
       ${EC.stepTrack(['หยุดและจัดกล่องความรู้สึก', 'เลือกวิธีกำกับอารมณ์'])}
       <div class="boxes-grid" data-step="0">
         <section class="panel feel-tray"><h3>ความรู้สึกของฉัน ${EC.icon('heart')}</h3><small class="muted">ลากไปวางในกล่องที่เหมาะสม (หรือแตะความรู้สึก แล้วแตะกล่อง)</small>
@@ -525,6 +619,7 @@
     const obs = [['heart', 'อารมณ์ของฉัน', 'ฉันรู้สึกอย่างไรในเหตุการณ์นี้?'], ['bolt', 'สิ่งกระตุ้น', 'อะไรที่น่าจะเป็นตัวกระตุ้นให้เกิดเหตุการณ์นี้?'], ['gear', 'การตอบสนองของฉัน', 'ฉันได้ทำหรือพูดอะไรไปบ้าง?'], ['sprout', 'สิ่งที่ได้เรียนรู้', 'ฉันได้เรียนรู้อะไรเกี่ยวกับการสอนเด็กออทิสติกจากเหตุการณ์นี้?']];
     const html = `${EC.actHeader(w, 1, 'เรียนรู้จากเหตุการณ์จริงของฉัน', 'ทบทวนเหตุการณ์จริงในการสอน เพื่อมองเห็นสิ่งที่เกิดขึ้น อารมณ์ของตนเอง และสิ่งที่ได้เรียนรู้', EC.art.classroom())}
       <div class="stepper" id="tlSt">
+        ${EC.briefFor('w7a1')}
         ${EC.stepTrack(['เลือกเหตุการณ์จริง', 'มองเหตุการณ์เป็นลำดับ', 'สิ่งที่ฉันสังเกตได้'])}
         <section class="step-card" data-step="0"><h2 class="step-h">เลือก 1 เหตุการณ์จริงที่อยากทบทวน</h2>
           <p class="step-sub">ตัวอย่าง: “ช่วงเปลี่ยนกิจกรรม เด็กไม่ยอมเก็บของและไม่สบายใจเมื่อบอกให้หยุดกิจกรรมที่กำลังสนใจ”</p>
@@ -589,6 +684,7 @@
     const html = `${EC.actHeader(w, 1, 'เติมดาวให้ท้องฟ้าของฉัน', 'เลือกและตกแต่งดาว เพื่อบอกเล่าสิ่งที่คุณได้เรียนรู้จากการฝึกทั้ง 3 กระบวนการ ในการกำกับอารมณ์จากการสอนเด็กที่มีภาวะออทิซึมสเปกตรัม',
       `<div class="bubble">จากประสบการณ์ตลอด 8 สัปดาห์<br>วันนี้...คุณได้เรียนรู้อะไร และเติบโตอย่างไรในการกำกับอารมณ์ของตนเอง?</div>`)}
       <div class="stepper" id="skSt">
+      ${EC.briefFor('w8a1')}
       ${EC.stepTrack(['ดาว Monitoring', 'ดาว Evaluating', 'ดาว Modifying'])}
       <div class="stars-grid">
         <section class="sky" id="sky">

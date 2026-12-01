@@ -60,7 +60,8 @@
       `<div class="float-ingr">${['tomato', 'lime', 'chili'].map((k, i) => `<span style="--d:${i * .6}s">${EC.ingredient(k, 54)}</span>`).join('')}</div>`)}
       <div class="somtam-grid">
         <div class="stepper" id="stSteps">
-          ${EC.stepTrack(['เลือกความรู้สึก', 'สัญญาณในร่างกาย', 'คลุกความรู้สึก', 'สะท้อนตนเอง'])}
+          ${EC.briefFor('w1a1')}
+          ${EC.stepTrack(['เลือกความรู้สึก', 'สังเกตสัญญาณในร่างกาย', 'คลุกความรู้สึก', 'ทบทวนความรู้สึก'])}
           <section class="step-card" data-step="0">
             <h2 class="step-h">ช่วงการสอนที่ผ่านมา คุณรู้สึกอย่างไรบ้าง?</h2>
             <p class="step-sub">แตะการ์ดความรู้สึก แล้ววัตถุดิบจะถูกโยนลงครก (เลือกได้หลายข้อ)</p>
@@ -81,7 +82,7 @@
           <section class="step-card" data-step="3">
             <div id="stResult"></div>
           </section>
-          ${EC.stepNav('บันทึกและไปเขียนสะท้อนตนเอง')}
+          ${EC.stepNav('บันทึกเพื่อสิ้นสุดกิจกรรม')}
         </div>
         <section class="panel bowl-panel">
           <h3>${EC.icon('mortar')} ส้มตำความรู้สึกของวันนี้</h3>
@@ -341,29 +342,31 @@
       const ids = [...selected.keys()];
       const sigs = EC.$$('#stSignals input:checked').map(i => i.value);
       const box = EC.$('#stResult');
-      const prev = EC.store.find(1, 'a1')[0];
       box.innerHTML = `
+        <h2 class="step-h">ทบทวนความรู้สึก</h2>
+        <p class="step-sub">สำรวจอารมณ์และสัญญาณที่คุณเลือกอีกครั้ง ถ้าต้องการเปลี่ยน กด “แก้ไข” ได้ เมื่อพร้อมแล้วกดบันทึกเพื่อสิ้นสุดกิจกรรม</p>
         <div class="result-plate">
-          <div class="plate-title">${EC.icon('sparkle')} ส้มตำความรู้สึกจานนี้พร้อมแล้ว!</div>
+          <div class="plate-title">${EC.icon('sparkle')} ส้มตำความรู้สึกจานนี้ของฉัน</div>
+          <div class="review-row"><b>${EC.icon('heart')} อารมณ์ที่เลือก (${ids.length})</b><button type="button" class="btn ghost sm" data-goto="0">${EC.icon('pencil')} แก้ไข</button></div>
           <div class="plate-emos">${ids.map((id, i) => `<div class="plate-emo" style="--i:${i}">${EC.face(id, 54)}<b>${EC.EMO[id]}</b><small>${EC.SOMTAM.find(s => s.id === id).ingName}</small></div>`).join('')}</div>
-          ${sigs.length ? `<p class="plate-sig"><b>สัญญาณที่สังเกตได้:</b> ${sigs.map(EC.esc).join(' · ')}</p>` : ''}
+          <div class="review-row"><b>${EC.icon('search')} สัญญาณในร่างกาย (${sigs.length})</b><button type="button" class="btn ghost sm" data-goto="1">${EC.icon('pencil')} แก้ไข</button></div>
+          <div class="chips">${sigs.map(s => `<span class="chip">${EC.esc(s)}</span>`).join('')}</div>
           <p class="plate-note">ทุกความรู้สึกเป็นส่วนหนึ่งของรสชาติในวันนี้ ไม่มีถูกหรือผิด — การรู้ทันว่ามีอะไรอยู่ในครก คือก้าวแรกของการดูแลอารมณ์ 💛</p>
-        </div>
-        <label class="field big"><span class="step-h sm">หลังปรุงส้มตำจานนี้ คุณอยากบอกอะไรกับตัวเอง?</span>
-          <textarea id="stNote" rows="3" maxlength="300" placeholder="เช่น วันนี้มีความกังวลอยู่มาก แต่ก็มีความภูมิใจเล็ก ๆ ด้วย...">${EC.esc(prev?.data?.note || '')}</textarea></label>`;
+        </div>`;
+      EC.$$('[data-goto]', box).forEach(b => b.addEventListener('click', () => st.show(+b.dataset.goto, true)));
       box.classList.remove('rise'); void box.offsetWidth; box.classList.add('rise');
     }
 
     const st = EC.stepper(EC.$('#stSteps'), {
       steps: [
         { title: 'เลือกความรู้สึก', hint: 'แตะเลือก <b>ความรู้สึก</b> ที่เกิดขึ้นระหว่างการสอน วัตถุดิบจะลอยลงครก — เลือกได้หลายข้อ', validate: () => EC.need.pick(selected.size, 'กรุณาเลือกความรู้สึกอย่างน้อย 1 ข้อ') },
-        { title: 'สัญญาณในร่างกาย', hint: 'เลือก <b>สัญญาณในร่างกาย</b> ที่คุณสังเกตได้ในตอนนั้น', validate: () => EC.need.pick(EC.$$('#stSignals input:checked').length, 'กรุณาเลือกสัญญาณอย่างน้อย 1 ข้อ') },
-        { title: 'คลุกความรู้สึก', hint: 'กดปุ่ม <b>คลุกความรู้สึก</b> แล้วดูสากตำทุกความรู้สึกให้เข้ากัน', validate: () => pounded ? '' : 'กดปุ่ม “คลุกความรู้สึก” ก่อนนะคะ' },
-        { title: 'สะท้อนตนเอง', hint: 'ดูส้มตำความรู้สึกของคุณ แล้ว <b>เขียนสิ่งที่อยากบอกตัวเอง</b>', enter: () => { if (pounded && !EC.$('#stNote')) showResult(); }, validate: () => EC.need.text(EC.$('#stNote')) }
+        { title: 'สังเกตสัญญาณในร่างกาย', hint: 'เลือก <b>สัญญาณทางร่างกาย</b> ที่คุณสังเกตพบขณะเกิดอารมณ์นั้น', validate: () => EC.need.pick(EC.$$('#stSignals input:checked').length, 'กรุณาเลือกสัญญาณอย่างน้อย 1 ข้อ') },
+        { title: 'คลุกความรู้สึก', hint: 'คลิก <b>คลุกความรู้สึก</b> เพื่อคลุกเคล้าวัตถุดิบในครก และดูภาพรวมของอารมณ์ที่เกิดขึ้นระหว่างการสอน', validate: () => pounded ? '' : 'กดปุ่ม “คลุกความรู้สึก” ก่อนนะคะ' },
+        { title: 'ทบทวนความรู้สึก', hint: '<b>สำรวจอารมณ์และสัญญาณ</b> ที่เลือกอีกครั้ง ก่อนกดบันทึกเพื่อสิ้นสุดกิจกรรม', enter: () => { if (pounded) showResult(); }, validate: () => pounded ? '' : 'กดปุ่ม “คลุกความรู้สึก” อีกครั้งก่อนนะคะ' }
       ],
       onFinish() {
         const ids = [...selected.keys()];
-        EC.store.upsert({ week: 1, kind: 'a1', title: 'ส้มตำความรู้สึก', data: { emotions: ids.map(id => EC.EMO[id]), signals: EC.$$('#stSignals input:checked').map(i => i.value), note: EC.$('#stNote').value.trim() } });
+        EC.store.upsert({ week: 1, kind: 'a1', title: 'ส้มตำความรู้สึก', data: { emotions: ids.map(id => EC.EMO[id]), signals: EC.$$('#stSignals input:checked').map(i => i.value) } });
         EC.toast('บันทึกส้มตำความรู้สึกแล้ว ✓ ไปเขียนสะท้อนตนเองกันต่อ', 'ok');
         EC.goNext(900);
       }
