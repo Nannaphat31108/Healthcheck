@@ -1254,3 +1254,21 @@ ol.how ul { margin-top: 4px; }
 .flash-tool { box-shadow: 0 0 0 4px #f2cf86, var(--shadow); transition: box-shadow .3s; }
 @media (max-width: 720px) { .flow3 { grid-template-columns: 1fr; } }
 .br-note.privacy { border-left-color: #8aa55a; background: #f4f8ea; margin-top: 6px; }
+
+/* admin: create users in 3 ways */
+.gen-tabs { display: flex; flex-wrap: wrap; gap: 6px; background: #f6ecdc; border-radius: 14px; padding: 4px; margin: 10px 0; }
+.gen-tabs button { flex: 1 1 auto; border: 0; background: none; border-radius: 10px; padding: 8px 12px; cursor: pointer; font-family: var(--font-h); display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
+.gen-tabs button.on { background: #fff; box-shadow: 0 2px 6px rgba(90, 64, 50, .12); }
+.gen-form { display: grid; gap: 10px; }
+.gen-form .gm[hidden] { display: none; }
+.gen-form label { display: grid; gap: 4px; font-family: var(--font-h); font-size: .92rem; }
+.gen-form input, .gen-form select { border: 1.5px solid #e6d7c4; border-radius: 10px; padding: 8px 10px; background: #fff; font-family: var(--font-b); }
+.gen-form .gm > label input[type=number] { max-width: 140px; }
+.gen-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.gen-hint { margin: 0 0 8px; color: var(--ink-2); font-size: .92rem; }
+.gen-warn { margin: 6px 0 0; font-size: .85rem; color: #a0522d; }
+.chk-line { display: flex !important; gap: 8px; align-items: center; margin-top: 10px; font-family: var(--font-b) !important; }
+.chk-line small { color: var(--ink-2); }
+.chk-line input { width: 18px; height: 18px; accent-color: #a9663f; }
+.code-input { font-size: 1.5rem !important; letter-spacing: .12em; }
+@media (max-width: 720px) { .gen-grid { grid-template-columns: 1fr 1fr; } }

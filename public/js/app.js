@@ -253,8 +253,8 @@
       <div class="auth-card panel">
         <form id="codeForm" class="auth-form">
           <h3 class="auth-h">${EC.icon('user')} เข้าสู่ระบบด้วยรหัสผู้เข้าร่วม</h3>
-          <p class="auth-help">กรอกรหัส 8 ตัวที่ได้รับจากผู้วิจัย เช่น <b>K7PM-3QXA</b><br><small>ยังไม่มีรหัส? กรุณาติดต่อผู้วิจัย · รหัสไม่มีตัว I, O, 0, 1</small></p>
-          <input name="code" class="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX" aria-label="รหัสผู้เข้าร่วม" required>
+          <p class="auth-help">กรอกรหัสที่ได้รับจากผู้วิจัย เช่น <b>K7PM-3QXA</b> หรือ <b>T001-K7PM</b><br><small>ยังไม่มีรหัส? กรุณาติดต่อผู้วิจัย</small></p>
+          <input name="code" class="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="รหัสผู้เข้าร่วม" aria-label="รหัสผู้เข้าร่วม" required>
           <p class="auth-err" role="alert"></p>
           <button class="btn brown full" type="submit">เข้าสู่ระบบ ${EC.icon('arrow')}</button>
         </form>
@@ -276,8 +276,9 @@
     const codeIn = EC.$('#codeForm .code-input');
     // auto-format as XXXX-XXXX while typing
     codeIn.addEventListener('input', () => {
-      const raw = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-      codeIn.value = raw.length > 4 ? raw.slice(0, 4) + '-' + raw.slice(4) : raw;
+      const pos = codeIn.selectionStart;
+      codeIn.value = codeIn.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      try { codeIn.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
     });
     const submit = (form, url) => form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -320,11 +321,30 @@
         <div><b>${total}</b><span>บันทึกทั้งหมด</span></div>
         <div><b>${finished}</b><span>ทำครบ 8 สัปดาห์</span></div>
       </div>
-      <section class="panel code-gen"><h3>${EC.icon('plus')} สร้างรหัสผู้เข้าร่วม</h3>
-        <p class="muted">ระบบจะสุ่มรหัส 8 ตัวที่ไม่ซ้ำกัน แจกให้ครู 1 คนต่อ 1 รหัส ครูใช้รหัสนี้เข้าสู่ระบบได้ทันทีโดยไม่ต้องลงทะเบียนหรือใส่ชื่อ</p>
-        <form id="genCodes" class="gen-row"><label>จำนวน <input type="number" name="count" min="1" max="200" value="10" required></label>
-          <button class="btn brown" type="submit">${EC.icon('sparkle')} สร้างรหัส</button>
-          <a class="btn ghost" href="/api/admin/codes.csv">${EC.icon('download')} รายการรหัสทั้งหมด (CSV)</a></form>
+      <section class="panel code-gen"><h3>${EC.icon('plus')} สร้างผู้ใช้ (รหัสผู้เข้าร่วม)</h3>
+        <p class="muted">สร้างบัญชีผู้ใช้ให้ครู 1 คนต่อ 1 รหัส ครูใช้รหัสนี้เข้าสู่ระบบได้ทันทีโดยไม่ต้องลงทะเบียนหรือใส่ชื่อ เลือกวิธีสร้างได้ 3 แบบ</p>
+        <div class="gen-tabs" role="tablist">
+          <button type="button" class="on" data-mode="random">${EC.icon('sparkle')} สุ่มรหัส</button>
+          <button type="button" data-mode="sequence">${EC.icon('layers')} เรียงลำดับ (T001, T002 …)</button>
+          <button type="button" data-mode="custom">${EC.icon('pencil')} พิมพ์รหัสเอง</button>
+        </div>
+        <form id="genCodes" class="gen-form" data-mode="random">
+          <div class="gm" data-show="random"><p class="gen-hint">ระบบสุ่มรหัส 8 ตัว เช่น <b class="code-txt">K7PM-3QXA</b> — ปลอดภัยที่สุด เดายาก</p>
+            <label>จำนวนผู้ใช้ <input type="number" name="count" min="1" max="200" value="10"></label></div>
+          <div class="gm" data-show="sequence" hidden><p class="gen-hint">สร้างรหัสเรียงตามเลขประจำตัวผู้เข้าร่วม ตัวอย่าง: <b class="code-txt" id="seqPreview">T001-K7PM, T002-QX3A …</b></p>
+            <div class="gen-grid">
+              <label>ตัวอักษรนำหน้า <input name="prefix" value="T" maxlength="10" placeholder="เช่น T, EXP, CTL"></label>
+              <label>เริ่มที่เลข <input type="number" name="start" min="0" value="1"></label>
+              <label>จำนวนผู้ใช้ <input type="number" name="seqCount" min="1" max="200" value="10"></label>
+              <label>จำนวนหลัก <select name="pad"><option>2</option><option selected>3</option><option>4</option></select></label>
+            </div>
+            <label class="chk-line"><input type="checkbox" name="secure" checked> เพิ่มตัวอักษรสุ่ม 4 ตัวต่อท้าย <small>(แนะนำ — ป้องกันไม่ให้ครูเดารหัสของคนอื่น เช่น จาก T001 ไป T002)</small></label></div>
+          <div class="gm" data-show="custom" hidden><p class="gen-hint">พิมพ์รหัสที่ต้องการ บรรทัดละ 1 รหัส (ตัวอักษรภาษาอังกฤษ ตัวเลข และ - ยาว 3–20 ตัว) <b>อย่าใช้ชื่อจริงหรือข้อมูลที่ระบุตัวตน</b></p>
+            <textarea name="codes" rows="5" class="ta" placeholder="EXP-01-K7PM&#10;EXP-02-QX3A&#10;CTL-01-B4NZ"></textarea>
+            <p class="gen-warn">⚠️ รหัสสั้นหรือเรียงกันง่าย (เช่น A1, A2) อาจถูกเดาได้ ควรผสมตัวอักษรที่คาดเดายาก</p></div>
+          <div class="gen-row"><button class="btn brown" type="submit">${EC.icon('plus')} สร้างผู้ใช้</button>
+            <a class="btn ghost" href="/api/admin/codes.csv">${EC.icon('download')} รายการรหัสทั้งหมด (CSV)</a></div>
+        </form>
         <div id="newCodes">${lastCodes.length ? codeList(lastCodes) : ''}</div>
       </section>
       <section class="panel mt"><h3>${EC.icon('people')} ผู้เข้าร่วม</h3>
@@ -377,13 +397,30 @@
       });
     };
     bindCodeTools();
-    EC.$('#genCodes').addEventListener('submit', async e => {
+    const gen = EC.$('#genCodes');
+    EC.$$('.gen-tabs button').forEach(b => b.addEventListener('click', () => {
+      EC.$$('.gen-tabs button').forEach(x => x.classList.toggle('on', x === b));
+      gen.dataset.mode = b.dataset.mode;
+      EC.$$('.gm', gen).forEach(m => m.hidden = m.dataset.show !== b.dataset.mode);
+    }));
+    const seqPreview = () => {
+      const f = new FormData(gen), pre = String(f.get('prefix') || '').toUpperCase().replace(/[^A-Z0-9-]/g, ''), st = +f.get('start') || 0, pad = +f.get('pad') || 3;
+      const sfx = f.get('secure') ? ['-K7PM', '-QX3A'] : ['', ''];
+      EC.$('#seqPreview').textContent = `${pre}${String(st).padStart(pad, '0')}${sfx[0]}, ${pre}${String(st + 1).padStart(pad, '0')}${sfx[1]} …`;
+    };
+    gen.addEventListener('input', seqPreview); seqPreview();
+    gen.addEventListener('submit', async e => {
       e.preventDefault();
-      const btn = EC.$('button[type=submit]', e.target); btn.disabled = true;
+      const f = new FormData(gen), mode = gen.dataset.mode;
+      const body = mode === 'random' ? { mode, count: +f.get('count') }
+        : mode === 'sequence' ? { mode, prefix: f.get('prefix'), start: +f.get('start'), count: +f.get('seqCount'), pad: +f.get('pad'), secure: !!f.get('secure') }
+        : { mode, codes: String(f.get('codes') || '') };
+      if (mode === 'custom' && !body.codes.trim()) { EC.toast('กรุณาพิมพ์รหัสอย่างน้อย 1 รหัส'); return; }
+      const btn = EC.$('button[type=submit]', gen); btn.disabled = true;
       try {
-        const r = await EC.api('POST', '/api/admin/codes', { count: +new FormData(e.target).get('count') });
+        const r = await EC.api('POST', '/api/admin/codes', body);
         lastCodes = r.codes;
-        EC.toast(`สร้างรหัสแล้ว ${r.codes.length} รหัส ✓`, 'ok');
+        EC.toast(`สร้างผู้ใช้แล้ว ${r.codes.length} คน ✓${r.skipped?.length ? ` · ข้าม ${r.skipped.length}: ${EC.esc(r.skipped.slice(0, 3).join(', '))}` : ''}`, r.codes.length ? 'ok' : 'err');
         await route();
       } catch (ex) { EC.toast(EC.esc(ex.message), 'err'); btn.disabled = false; }
     });

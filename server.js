@@ -85,8 +85,8 @@ async function startSession(res, userId) {
 // participants are stored as username "code:XXXXXXXX"; shown as XXXX-XXXX
 const fmtCode = (username) => { const c = String(username).slice(5); return c.slice(0, 4) + '-' + c.slice(4); };
 const isCodeUser = (u) => String(u.username).startsWith('code:');
-const label = (u) => isCodeUser(u) ? fmtCode(u.username) : (u.display_name || u.username);
-const publicUser = (u) => ({ id: u.id, username: isCodeUser(u) ? fmtCode(u.username) : u.username, displayName: label(u), role: u.role, isCode: isCodeUser(u) });
+const label = (u) => isCodeUser(u) ? (u.display_name || fmtCode(u.username)) : (u.display_name || u.username);
+const publicUser = (u) => ({ id: u.id, username: isCodeUser(u) ? label(u) : u.username, displayName: label(u), role: u.role, isCode: isCodeUser(u) });
 const USERNAME_RE = /^[a-z0-9._-]{3,32}$/;
 
 // tiny in-memory throttle for login/register
@@ -149,11 +149,10 @@ function newCode() {
 app.post('/api/login-code', ah(async (req, res) => {
   if (throttled('code:' + req.ip)) return res.status(429).json({ error: 'พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอ 15 นาที' });
   const code = normCode(req.body.code);
-  if (/[IO01]/.test(code)) return res.status(400).json({ error: 'รหัสผู้เข้าร่วมไม่มีตัว I, O, 0 หรือ 1 กรุณาตรวจสอบรหัสอีกครั้ง หรือติดต่อผู้วิจัยเพื่อรับรหัส' });
-  if (code.length !== 8) return res.status(400).json({ error: 'รหัสผู้เข้าร่วมต้องมี 8 ตัว (เช่น K7PM-3QXA)' });
-  const r = code.length === 8 ? await q(`SELECT * FROM users WHERE role = 'teacher' AND username = $1`, ['code:' + code]) : { rows: [] };
+  if (code.length < 3 || code.length > 20) return res.status(400).json({ error: 'กรุณากรอกรหัสผู้เข้าร่วมให้ครบ ตามที่ได้รับจากผู้วิจัย' });
+  const r = await q(`SELECT * FROM users WHERE role = 'teacher' AND username = $1`, ['code:' + code]);
   const u = r.rows[0];
-  if (!u) return res.status(401).json({ error: 'ไม่พบรหัสผู้เข้าร่วมนี้ — รหัสต้องสร้างโดยผู้วิจัยในหน้าแอดมินก่อน กรุณาตรวจสอบรหัสที่ได้รับจากผู้วิจัย' });
+  if (!u) return res.status(401).json({ error: 'ไม่พบรหัสผู้เข้าร่วมนี้ — รหัสต้องสร้างโดยผู้วิจัยในหน้าแอดมินก่อน กรุณาตรวจสอบรหัสที่ได้รับ' });
   await startSession(res, u.id);
   res.json({ user: publicUser(u) });
 }));
@@ -223,29 +222,57 @@ app.get('/api/admin/users', needUser, needAdmin, ah(async (req, res) => {
       COUNT(e.id)::int AS entry_count, MAX(e.updated_at) AS last_entry_at,
       COALESCE(json_agg(json_build_object('week', e.week, 'kind', e.kind, 'session', e.session)) FILTER (WHERE e.id IS NOT NULL), '[]') AS done
     FROM users u LEFT JOIN entries e ON e.user_id = u.id GROUP BY u.id ORDER BY u.role DESC, u.created_at, u.id`);
-  res.json({ users: r.rows.map(u => ({ ...u, display_name: label(u), code: isCodeUser(u) ? fmtCode(u.username) : null })) });
+  res.json({ users: r.rows.map(u => ({ ...u, display_name: label(u), code: isCodeUser(u) ? label(u) : null })) });
 }));
 
-// generate N anonymous participant codes
+// create participant users. modes:
+//   random:   { mode:'random', count }                      → K7PM-3QXA …
+//   sequence: { mode:'sequence', prefix:'T', start:1, count, pad:3 } → T001, T002 …
+//   custom:   { mode:'custom', codes:['T001','SCH-A-07', …] }
+const CUSTOM_RE = /^[A-Z0-9][A-Z0-9-]{2,19}$/;
+async function insertCode(display) {
+  const r = await q(`INSERT INTO users (username, password_hash, display_name, role) VALUES ($1, '!', $2, 'teacher') ON CONFLICT (username) DO NOTHING RETURNING id`, ['code:' + normCode(display), display]);
+  return !!r.rows[0];
+}
 app.post('/api/admin/codes', needUser, needAdmin, ah(async (req, res) => {
-  const n = Math.max(1, Math.min(200, parseInt(req.body.count, 10) || 0));
-  const made = [];
-  for (let tries = 0; made.length < n && tries < n * 5; tries++) {
-    const code = newCode();
-    const r = await q(`INSERT INTO users (username, password_hash, display_name, role) VALUES ($1, '!', '', 'teacher') ON CONFLICT (username) DO NOTHING RETURNING id`, ['code:' + code]);
-    if (r.rows[0]) made.push(code.slice(0, 4) + '-' + code.slice(4));
+  const mode = req.body.mode || 'random';
+  const made = [], skipped = [];
+  if (mode === 'random') {
+    const n = Math.max(1, Math.min(200, parseInt(req.body.count, 10) || 0));
+    for (let tries = 0; made.length < n && tries < n * 5; tries++) {
+      const c = newCode(), disp = c.slice(0, 4) + '-' + c.slice(4);
+      if (await insertCode(disp)) made.push(disp);
+    }
+  } else {
+    let list;
+    if (mode === 'sequence') {
+      const prefix = String(req.body.prefix || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10);
+      const start = Math.max(0, parseInt(req.body.start, 10) || 1);
+      const n = Math.max(1, Math.min(200, parseInt(req.body.count, 10) || 0));
+      const pad = Math.max(1, Math.min(6, parseInt(req.body.pad, 10) || 3));
+      list = Array.from({ length: n }, (_, i) => prefix + String(start + i).padStart(pad, '0'));
+      // optional random suffix so neighbouring numbers cannot be guessed (T001-K7PM)
+      if (req.body.secure !== false) list = list.map(c => c + '-' + newCode().slice(0, 4));
+    } else {
+      list = (Array.isArray(req.body.codes) ? req.body.codes : String(req.body.codes || '').split(/[\s,]+/))
+        .map(s => String(s).trim().toUpperCase()).filter(Boolean).slice(0, 200);
+    }
+    for (const disp of list) {
+      if (!CUSTOM_RE.test(disp) || normCode(disp).length < 3) { skipped.push(`${disp} (รูปแบบไม่ถูกต้อง)`); continue; }
+      if (await insertCode(disp)) made.push(disp); else skipped.push(`${disp} (มีอยู่แล้ว)`);
+    }
   }
-  res.json({ codes: made });
+  res.json({ codes: made, skipped });
 }));
 
 // printable/downloadable list of all participant codes (no personal data)
 app.get('/api/admin/codes.csv', needUser, needAdmin, ah(async (req, res) => {
-  const r = await q(`SELECT u.username, u.created_at, u.last_login_at, COUNT(e.id)::int AS n FROM users u LEFT JOIN entries e ON e.user_id = u.id
+  const r = await q(`SELECT u.username, u.display_name, u.created_at, u.last_login_at, COUNT(e.id)::int AS n FROM users u LEFT JOIN entries e ON e.user_id = u.id
     WHERE u.username LIKE 'code:%' GROUP BY u.id ORDER BY u.created_at, u.id`);
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="participant-codes-${new Date().toISOString().slice(0, 10)}.csv"`);
   res.send('﻿' + [['ลำดับ', 'รหัสผู้เข้าร่วม', 'สร้างเมื่อ', 'เข้าใช้ล่าสุด', 'จำนวนบันทึก'],
-    ...r.rows.map((u, i) => [i + 1, fmtCode(u.username), new Date(u.created_at).toISOString().slice(0, 10), u.last_login_at ? new Date(u.last_login_at).toISOString().slice(0, 10) : '', u.n])]
+    ...r.rows.map((u, i) => [i + 1, label(u), new Date(u.created_at).toISOString().slice(0, 10), u.last_login_at ? new Date(u.last_login_at).toISOString().slice(0, 10) : '', u.n])]
     .map(row => row.map(csvCell).join(',')).join('\r\n'));
 }));
 
