@@ -253,7 +253,7 @@
       <div class="auth-card panel">
         <form id="codeForm" class="auth-form">
           <h3 class="auth-h">${EC.icon('user')} เข้าสู่ระบบด้วยรหัสผู้เข้าร่วม</h3>
-          <p class="auth-help">กรอกรหัส 8 ตัวที่ได้รับจากผู้วิจัย เช่น <b>K7PM-3QXA</b></p>
+          <p class="auth-help">กรอกรหัส 8 ตัวที่ได้รับจากผู้วิจัย เช่น <b>K7PM-3QXA</b><br><small>ยังไม่มีรหัส? กรุณาติดต่อผู้วิจัย · รหัสไม่มีตัว I, O, 0, 1</small></p>
           <input name="code" class="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX" aria-label="รหัสผู้เข้าร่วม" required>
           <p class="auth-err" role="alert"></p>
           <button class="btn brown full" type="submit">เข้าสู่ระบบ ${EC.icon('arrow')}</button>

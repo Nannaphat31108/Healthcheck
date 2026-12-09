@@ -149,9 +149,11 @@ function newCode() {
 app.post('/api/login-code', ah(async (req, res) => {
   if (throttled('code:' + req.ip)) return res.status(429).json({ error: 'พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอ 15 นาที' });
   const code = normCode(req.body.code);
+  if (/[IO01]/.test(code)) return res.status(400).json({ error: 'รหัสผู้เข้าร่วมไม่มีตัว I, O, 0 หรือ 1 กรุณาตรวจสอบรหัสอีกครั้ง หรือติดต่อผู้วิจัยเพื่อรับรหัส' });
+  if (code.length !== 8) return res.status(400).json({ error: 'รหัสผู้เข้าร่วมต้องมี 8 ตัว (เช่น K7PM-3QXA)' });
   const r = code.length === 8 ? await q(`SELECT * FROM users WHERE role = 'teacher' AND username = $1`, ['code:' + code]) : { rows: [] };
   const u = r.rows[0];
-  if (!u) return res.status(401).json({ error: 'ไม่พบรหัสผู้เข้าร่วมนี้ กรุณาตรวจสอบรหัสที่ได้รับจากผู้วิจัย' });
+  if (!u) return res.status(401).json({ error: 'ไม่พบรหัสผู้เข้าร่วมนี้ — รหัสต้องสร้างโดยผู้วิจัยในหน้าแอดมินก่อน กรุณาตรวจสอบรหัสที่ได้รับจากผู้วิจัย' });
   await startSession(res, u.id);
   res.json({ user: publicUser(u) });
 }));
