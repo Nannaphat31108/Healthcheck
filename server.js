@@ -333,8 +333,9 @@ app.get('/api/admin/export.json', needUser, needAdmin, ah(async (req, res) => {
 app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
 
 /* ---------- static site ---------- */
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: PROD ? '1h' : 0 }));
-app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+// always revalidate (cheap 304 via ETag) so browsers never mix an old page with a newer API after a deploy
+app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], etag: true, lastModified: true, setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
+app.get('*', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 
 app.use((err, req, res, next) => {
   console.error(err);
