@@ -246,37 +246,39 @@
     </div>`;
   }
 
-  /* ---------- login / register ---------- */
+  /* ---------- login: anonymous participant code (teachers) / username+password (researcher) ---------- */
   function loginPage() {
     return `<div class="auth">
       <div class="auth-art">${EC.art.teacher()}<h2>ดูแลอารมณ์ครู</h2><p>โปรแกรมออนไลน์ 8 สัปดาห์<br>เสริมทักษะการกำกับอารมณ์สำหรับครูผู้สอนเด็กออทิสติก</p></div>
       <div class="auth-card panel">
-        <div class="auth-tabs" role="tablist"><button type="button" class="on" data-tab="login">เข้าสู่ระบบ</button><button type="button" data-tab="register">ลงทะเบียน</button></div>
-        <form id="loginForm" class="auth-form">
-          <label>ชื่อผู้ใช้<input name="username" autocomplete="username" required></label>
-          <label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label>
+        <form id="codeForm" class="auth-form">
+          <h3 class="auth-h">${EC.icon('user')} เข้าสู่ระบบด้วยรหัสผู้เข้าร่วม</h3>
+          <p class="auth-help">กรอกรหัส 8 ตัวที่ได้รับจากผู้วิจัย เช่น <b>K7PM-3QXA</b></p>
+          <input name="code" class="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX" aria-label="รหัสผู้เข้าร่วม" required>
           <p class="auth-err" role="alert"></p>
           <button class="btn brown full" type="submit">เข้าสู่ระบบ ${EC.icon('arrow')}</button>
         </form>
-        <form id="regForm" class="auth-form" hidden>
-          <label>ชื่อที่แสดง <small>(เช่น ครูแอน)</small><input name="displayName" maxlength="80" required></label>
-          <label>ชื่อผู้ใช้ <small>(a-z, 0-9, . _ - อย่างน้อย 3 ตัว)</small><input name="username" autocomplete="username" pattern="[a-zA-Z0-9._\\-]{3,32}" required></label>
-          <label>รหัสผ่าน <small>(อย่างน้อย 8 ตัวอักษร)</small><input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
-          <label id="codeRow" hidden>รหัสลงทะเบียน <small>(ได้รับจากผู้วิจัย)</small><input name="code" autocomplete="off"></label>
-          <p class="auth-err" role="alert"></p>
-          <button class="btn green full" type="submit">สร้างบัญชี ${EC.icon('arrow')}</button>
-        </form>
-        <p class="auth-note">ข้อมูลที่คุณบันทึกจะถูกเก็บอย่างปลอดภัยเพื่อใช้ในการวิจัยเท่านั้น</p>
+        <div class="privacy-note">${EC.icon('eye')}<div><b>การรักษาความเป็นส่วนตัว</b><p>ระบบไม่เก็บชื่อ อีเมล หรือข้อมูลที่ระบุตัวตนของคุณ ข้อมูลทั้งหมดเชื่อมกับรหัสผู้เข้าร่วมเท่านั้น และใช้เพื่อการวิจัยตามหลักจริยธรรมการวิจัย
+          <br><b>กรุณาอย่าระบุชื่อจริง</b> ของตนเอง เด็ก หรือโรงเรียน ในบันทึก · หากลืมรหัส กรุณาติดต่อผู้วิจัย</p></div></div>
+        <details class="admin-login">
+          <summary>สำหรับผู้วิจัย / ผู้ดูแลระบบ</summary>
+          <form id="loginForm" class="auth-form">
+            <label>ชื่อผู้ใช้<input name="username" autocomplete="username" required></label>
+            <label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label>
+            <p class="auth-err" role="alert"></p>
+            <button class="btn ghost full" type="submit">เข้าสู่ระบบผู้ดูแล ${EC.icon('arrow')}</button>
+          </form>
+        </details>
       </div>
     </div>`;
   }
   function mountLogin() {
-    EC.$$('.auth-tabs button').forEach(b => b.addEventListener('click', () => {
-      EC.$$('.auth-tabs button').forEach(x => x.classList.toggle('on', x === b));
-      EC.$('#loginForm').hidden = b.dataset.tab !== 'login';
-      EC.$('#regForm').hidden = b.dataset.tab !== 'register';
-    }));
-    EC.api('GET', '/api/config').then(c => { EC.$('#codeRow').hidden = !c.registerNeedsCode; }).catch(() => {});
+    const codeIn = EC.$('#codeForm .code-input');
+    // auto-format as XXXX-XXXX while typing
+    codeIn.addEventListener('input', () => {
+      const raw = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      codeIn.value = raw.length > 4 ? raw.slice(0, 4) + '-' + raw.slice(4) : raw;
+    });
     const submit = (form, url) => form.addEventListener('submit', async e => {
       e.preventDefault();
       const btn = EC.$('button[type=submit]', form), err = EC.$('.auth-err', form);
@@ -290,8 +292,9 @@
       } catch (ex) { err.textContent = ex.message; }
       btn.disabled = false;
     });
+    submit(EC.$('#codeForm'), '/api/login-code');
     submit(EC.$('#loginForm'), '/api/login');
-    submit(EC.$('#regForm'), '/api/register');
+    setTimeout(() => codeIn.focus(), 100);
   }
 
   /* ---------- admin ---------- */
@@ -299,50 +302,94 @@
   function doneMap(done) {
     const m = {}; (done || []).forEach(d => { m[d.week] = m[d.week] || {}; m[d.week][d.kind + (d.session || '')] = 1; }); return m;
   }
+  let lastCodes = [];
   async function adminPage() {
     const { users } = await EC.api('GET', '/api/admin/users');
-    const teachers = users.filter(u => u.role === 'teacher');
+    const people = users.filter(u => u.role === 'teacher');
+    const admins = users.filter(u => u.role === 'admin');
     const total = users.reduce((s, u) => s + u.entry_count, 0);
-    const finished = teachers.filter(u => { const m = doneMap(u.done); return EC.WEEKS.every(w => m[w.n]?.a1 && m[w.n]?.a21 && m[w.n]?.a22 && m[w.n]?.summary); }).length;
+    const finished = people.filter(u => { const m = doneMap(u.done); return EC.WEEKS.every(w => m[w.n]?.a1 && m[w.n]?.a21 && m[w.n]?.a22 && m[w.n]?.summary); }).length;
+    const nextOf = (u) => { const m = doneMap(u.done); for (const w of EC.WEEKS) for (const [k, t] of [['a1', 'กิจกรรม 1'], ['a21', 'สะท้อน 1'], ['a22', 'สะท้อน 2'], ['summary', 'บันทึกท้ายสัปดาห์']]) if (!m[w.n]?.[k]) return `สัปดาห์ ${w.n} · ${t}`; return 'ครบแล้ว ✓'; };
     return `<div class="admin">
-      <div class="jp-head"><div><h1 class="page-title">หน้าผู้ดูแลระบบ</h1><p class="page-sub">ติดตามความก้าวหน้าและดาวน์โหลดข้อมูลของผู้เข้าร่วม</p></div>
-        <div class="jp-actions"><a class="btn green sm" href="/api/admin/export.csv">${EC.icon('download')} ดาวน์โหลดทั้งหมด (CSV / Excel)</a>
+      <div class="jp-head"><div><h1 class="page-title">หน้าผู้ดูแลระบบ</h1><p class="page-sub">ผู้เข้าร่วมทุกคนใช้รหัสแบบไม่ระบุตัวตน — เก็บเอกสารจับคู่รหัสกับรายชื่อไว้แยกต่างหากอย่างปลอดภัย (นอกระบบนี้)</p></div>
+        <div class="jp-actions"><a class="btn green sm" href="/api/admin/export.csv">${EC.icon('download')} ข้อมูลทั้งหมด (CSV / Excel)</a>
         <a class="btn ghost sm" href="/api/admin/export.json">${EC.icon('download')} JSON (ข้อมูลดิบ + ภาพ)</a></div></div>
       <div class="stats">
-        <div><b>${teachers.length}</b><span>ครูที่ลงทะเบียน</span></div>
+        <div><b>${people.length}</b><span>รหัสผู้เข้าร่วมทั้งหมด</span></div>
+        <div><b>${people.filter(u => u.last_login_at).length}</b><span>เข้าใช้งานแล้ว</span></div>
         <div><b>${total}</b><span>บันทึกทั้งหมด</span></div>
-        <div><b>${teachers.filter(u => u.entry_count).length}</b><span>ครูที่เริ่มทำกิจกรรม</span></div>
         <div><b>${finished}</b><span>ทำครบ 8 สัปดาห์</span></div>
       </div>
-      <section class="panel"><h3>${EC.icon('people')} ผู้ใช้งาน</h3>
-        <div class="table-wrap"><table class="utable">
-          <thead><tr><th>ผู้ใช้</th><th>ความก้าวหน้า (สัปดาห์ 1–8)</th><th>บันทึก</th><th>เข้าใช้ล่าสุด</th><th></th></tr></thead>
-          <tbody>${users.map(u => { const m = doneMap(u.done); return `<tr>
-            <td><b>${EC.esc(u.display_name)}</b>${u.role === 'admin' ? ' <span class="chip sm">แอดมิน</span>' : ''}<br><small>@${EC.esc(u.username)}</small></td>
+      <section class="panel code-gen"><h3>${EC.icon('plus')} สร้างรหัสผู้เข้าร่วม</h3>
+        <p class="muted">ระบบจะสุ่มรหัส 8 ตัวที่ไม่ซ้ำกัน แจกให้ครู 1 คนต่อ 1 รหัส ครูใช้รหัสนี้เข้าสู่ระบบได้ทันทีโดยไม่ต้องลงทะเบียนหรือใส่ชื่อ</p>
+        <form id="genCodes" class="gen-row"><label>จำนวน <input type="number" name="count" min="1" max="200" value="10" required></label>
+          <button class="btn brown" type="submit">${EC.icon('sparkle')} สร้างรหัส</button>
+          <a class="btn ghost" href="/api/admin/codes.csv">${EC.icon('download')} รายการรหัสทั้งหมด (CSV)</a></form>
+        <div id="newCodes">${lastCodes.length ? codeList(lastCodes) : ''}</div>
+      </section>
+      <section class="panel mt"><h3>${EC.icon('people')} ผู้เข้าร่วม</h3>
+        ${people.length ? `<div class="table-wrap"><table class="utable">
+          <thead><tr><th>รหัสผู้เข้าร่วม</th><th>ความก้าวหน้า (สัปดาห์ 1–8)</th><th>ขั้นตอนถัดไป</th><th>บันทึก</th><th>เข้าใช้ล่าสุด</th><th></th></tr></thead>
+          <tbody>${people.map(u => { const m = doneMap(u.done); return `<tr>
+            <td><b class="code-txt">${EC.esc(u.display_name)}</b>${u.last_login_at ? '' : '<br><small class="chip sm">ยังไม่เคยเข้าใช้</small>'}</td>
             <td><div class="wkprog">${EC.WEEKS.map(w => `<span class="theme-${w.theme}" title="สัปดาห์ ${w.n}: กิจกรรม ${m[w.n]?.a1 ? '✓' : '–'} · สะท้อน 1 ${m[w.n]?.a21 ? '✓' : '–'} · สะท้อน 2 ${m[w.n]?.a22 ? '✓' : '–'} · บันทึกท้ายสัปดาห์ ${m[w.n]?.summary ? '✓' : '–'}">
               <em>${w.n}</em>${['a1', 'a21', 'a22', 'summary'].map(k => `<i class="${m[w.n]?.[k] ? 'on' : ''}"></i>`).join('')}</span>`).join('')}</div></td>
+            <td><small>${nextOf(u)}</small></td>
             <td>${u.entry_count}</td><td><small>${fmt(u.last_login_at)}</small></td>
             <td class="acts"><a class="btn sm soft" href="#/admin/user/${u.id}">ดูบันทึก</a>
               <a class="btn sm ghost" href="/api/admin/export.csv?user=${u.id}" title="ดาวน์โหลด CSV">${EC.icon('download')}</a>
-              <button type="button" class="btn sm ghost" data-reset="${u.id}" data-name="${EC.esc(u.username)}" title="ตั้งรหัสผ่านใหม่">${EC.icon('refresh')}</button>
-              ${u.id !== EC.user.id ? `<button type="button" class="btn sm ghost danger" data-deluser="${u.id}" data-name="${EC.esc(u.username)}" title="ลบผู้ใช้">${EC.icon('trash')}</button>` : ''}</td>
-          </tr>`; }).join('')}</tbody></table></div>
+              <button type="button" class="btn sm ghost danger" data-deluser="${u.id}" data-name="${EC.esc(u.display_name)}" title="ลบรหัสนี้">${EC.icon('trash')}</button></td>
+          </tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">ยังไม่มีรหัสผู้เข้าร่วม — สร้างรหัสได้ด้านบน</p>'}
       </section>
-      <section class="panel mt"><h3>${EC.icon('plus')} สร้างบัญชีให้ผู้เข้าร่วม</h3>
+      <details class="panel mt admin-accts"><summary><h3>${EC.icon('user')} บัญชีผู้วิจัย / ผู้ดูแลระบบ (${admins.length})</h3></summary>
+        <ul class="admin-list">${admins.map(u => `<li><b>@${EC.esc(u.username)}</b> <small>เข้าใช้ล่าสุด ${fmt(u.last_login_at)}</small>
+          <button type="button" class="btn sm ghost" data-reset="${u.id}" data-name="${EC.esc(u.username)}">${EC.icon('refresh')} ตั้งรหัสผ่านใหม่</button>
+          ${u.id !== EC.user.id ? `<button type="button" class="btn sm ghost danger" data-deluser="${u.id}" data-name="@${EC.esc(u.username)}">${EC.icon('trash')}</button>` : ''}</li>`).join('')}</ul>
         <form id="newUser" class="new-user">
-          <input name="displayName" placeholder="ชื่อที่แสดง" maxlength="80" required>
-          <input name="username" placeholder="ชื่อผู้ใช้ เช่น t01" pattern="[a-zA-Z0-9._\\-]{3,32}" required>
+          <input name="username" placeholder="ชื่อผู้ใช้ผู้วิจัย เช่น researcher2" pattern="[a-zA-Z0-9._\\-]{3,32}" required>
           <input name="password" placeholder="รหัสผ่าน (≥ 8 ตัว)" minlength="8" required>
-          <select name="role"><option value="teacher">ครู</option><option value="admin">ผู้ดูแลระบบ</option></select>
-          <button class="btn brown" type="submit">สร้างบัญชี</button>
+          <button class="btn brown" type="submit">เพิ่มบัญชีผู้วิจัย</button>
         </form>
-      </section>
+      </details>
     </div>`;
   }
+  function codeList(codes) {
+    return `<div class="code-out"><div class="co-head"><b>รหัสที่สร้างใหม่ ${codes.length} รหัส</b>
+      <button type="button" class="btn sm ghost" id="copyCodes">${EC.icon('clipboard')} คัดลอกทั้งหมด</button>
+      <button type="button" class="btn sm ghost" id="printCodes">${EC.icon('clipboard')} พิมพ์บัตรรหัส</button></div>
+      <ol class="code-grid">${codes.map(c => `<li><span class="code-txt">${c}</span></li>`).join('')}</ol></div>`;
+  }
   function mountAdmin() {
+    const bindCodeTools = () => {
+      EC.$('#copyCodes')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(lastCodes.join('\n')); EC.toast('คัดลอกรหัสแล้ว ✓', 'ok'); } catch (e) { EC.toast('คัดลอกไม่สำเร็จ — เลือกข้อความแล้วคัดลอกเองได้'); }
+      });
+      EC.$('#printCodes')?.addEventListener('click', () => {
+        const w = window.open('', '_blank');
+        if (!w) { EC.toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาตป๊อปอัป'); return; }
+        w.document.write(`<!doctype html><meta charset="utf-8"><title>บัตรรหัสผู้เข้าร่วม</title>
+          <style>body{font-family:'Mali','IBM Plex Sans Thai',sans-serif;margin:16px}.g{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+          .c{border:1.5px dashed #9a7b5f;border-radius:12px;padding:14px;break-inside:avoid}.c b{font-size:28px;letter-spacing:3px;display:block;margin:6px 0}
+          small{color:#666}</style>
+          <div class="g">${lastCodes.map(c => `<div class="c">โปรแกรมออนไลน์ ดูแลอารมณ์ครู<br>รหัสผู้เข้าร่วมของคุณ<b>${c}</b><small>เข้าสู่ระบบที่ ${location.origin} ด้วยรหัสนี้ · กรุณาเก็บรหัสไว้เป็นความลับ</small></div>`).join('')}</div>
+          <script>print()<\/script>`);
+        w.document.close();
+      });
+    };
+    bindCodeTools();
+    EC.$('#genCodes').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = EC.$('button[type=submit]', e.target); btn.disabled = true;
+      try {
+        const r = await EC.api('POST', '/api/admin/codes', { count: +new FormData(e.target).get('count') });
+        lastCodes = r.codes;
+        EC.toast(`สร้างรหัสแล้ว ${r.codes.length} รหัส ✓`, 'ok');
+        await route();
+      } catch (ex) { EC.toast(EC.esc(ex.message), 'err'); btn.disabled = false; }
+    });
     EC.$('#newUser').addEventListener('submit', async e => {
       e.preventDefault();
-      try { await EC.api('POST', '/api/admin/users', Object.fromEntries(new FormData(e.target))); EC.toast('สร้างบัญชีแล้ว ✓', 'ok'); route(); }
+      try { await EC.api('POST', '/api/admin/users', Object.fromEntries(new FormData(e.target))); EC.toast('เพิ่มบัญชีผู้วิจัยแล้ว ✓', 'ok'); route(); }
       catch (ex) { EC.toast(EC.esc(ex.message), 'err'); }
     });
     EC.$$('[data-reset]').forEach(b => b.addEventListener('click', async () => {
@@ -352,7 +399,7 @@
       catch (ex) { EC.toast(EC.esc(ex.message), 'err'); }
     }));
     EC.$$('[data-deluser]').forEach(b => b.addEventListener('click', async () => {
-      if (!confirm(`ลบผู้ใช้ @${b.dataset.name} และบันทึกทั้งหมดของผู้ใช้นี้? การลบย้อนกลับไม่ได้`)) return;
+      if (!confirm(`ลบ ${b.dataset.name} และบันทึกทั้งหมดของรหัสนี้? การลบย้อนกลับไม่ได้`)) return;
       try { await EC.api('DELETE', `/api/admin/users/${b.dataset.deluser}`, {}); route(); }
       catch (ex) { EC.toast(EC.esc(ex.message), 'err'); }
     }));
@@ -364,13 +411,13 @@
     const groups = EC.WEEKS.map(w => [w, entries.filter(e => e.week === w.n)]).filter(([, es]) => es.length);
     return `<div class="journal-page">
       <p class="crumbs"><a href="#/admin">หน้าผู้ดูแลระบบ</a> › ${EC.esc(u.display_name)}</p>
-      <div class="jp-head"><div><h1 class="page-title">${EC.esc(u.display_name)} <small class="muted">@${EC.esc(u.username)}</small></h1>
-        <p class="page-sub">ลงทะเบียน ${fmt(u.created_at)} · บันทึก ${entries.length} รายการ</p></div>
+      <div class="jp-head"><div><h1 class="page-title">รหัส <span class="code-txt">${EC.esc(u.display_name)}</span></h1>
+        <p class="page-sub">สร้างรหัสเมื่อ ${fmt(u.created_at)} · บันทึก ${entries.length} รายการ</p></div>
         <div class="jp-actions"><a class="btn green sm" href="/api/admin/export.csv?user=${u.id}">${EC.icon('download')} ดาวน์โหลด CSV</a>
         <button type="button" class="btn ghost sm" onclick="print()">${EC.icon('clipboard')} พิมพ์</button></div></div>
       ${groups.length ? groups.map(([w, es]) => `<section class="jp-week theme-${w.theme}"><h2><span class="pill-week">สัปดาห์ที่ ${w.n}</span> ${w.title}</h2>
         ${es.map(e => `<article class="entry"><h4>${EC.esc(e.title)} <small>${EC.dateTH(e.at)}</small></h4>${summarize(e)}</article>`).join('')}</section>`).join('')
-        : '<div class="empty"><p>ผู้ใช้นี้ยังไม่มีบันทึก</p></div>'}
+        : '<div class="empty"><p>รหัสนี้ยังไม่มีบันทึก</p></div>'}
     </div>`;
   }
 
@@ -379,7 +426,7 @@
     const btn = EC.$('#userBtn'), adminLink = EC.$('#adminNav');
     const isAdmin = EC.user?.role === 'admin';
     adminLink.hidden = !isAdmin;
-    btn.title = EC.user ? `${EC.user.displayName} (@${EC.user.username})` : 'โปรไฟล์';
+    btn.title = EC.user ? (EC.user.isCode ? `รหัสผู้เข้าร่วม ${EC.user.displayName}` : `@${EC.user.username}`) : 'โปรไฟล์';
     EC.$('#userName').textContent = EC.user ? EC.user.displayName : '';
   }
   EC.$('#userBtn').addEventListener('click', e => {
@@ -387,14 +434,14 @@
     const menu = EC.$('#userMenu');
     if (EC.mode !== 'server') { EC.toast('โหมดออฟไลน์: ข้อมูลถูกเก็บในเบราว์เซอร์นี้เท่านั้น'); return; }
     if (!EC.user) { location.hash = '#/login'; return; }
-    menu.innerHTML = `<div class="um-head"><b>${EC.esc(EC.user.displayName)}</b><small>@${EC.esc(EC.user.username)}</small></div>
+    menu.innerHTML = `<div class="um-head">${EC.user.isCode ? `<small>รหัสผู้เข้าร่วม</small><b class="code-txt">${EC.esc(EC.user.displayName)}</b>` : `<b>${EC.esc(EC.user.displayName)}</b><small>@${EC.esc(EC.user.username)}</small>`}</div>
       ${EC.user.role === 'admin' ? `<a href="#/admin">${EC.icon('chart')} หน้าผู้ดูแลระบบ</a>` : ''}
       <a href="#/journal">${EC.icon('book')} บันทึกของฉัน</a>
-      <button type="button" id="umPw">${EC.icon('gear')} เปลี่ยนรหัสผ่าน</button>
+      ${EC.user.isCode ? '' : `<button type="button" id="umPw">${EC.icon('gear')} เปลี่ยนรหัสผ่าน</button>`}
       <button type="button" id="umOut">${EC.icon('back')} ออกจากระบบ</button>`;
     menu.hidden = !menu.hidden;
     EC.$('#umOut').onclick = async () => { await EC.api('POST', '/api/logout', {}).catch(() => {}); await EC.setUser(null); updateUserUI(); menu.hidden = true; location.hash = '#/login'; };
-    EC.$('#umPw').onclick = async () => {
+    if (EC.$('#umPw')) EC.$('#umPw').onclick = async () => {
       menu.hidden = true;
       const current = prompt('รหัสผ่านเดิม'); if (!current) return;
       const next = prompt('รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)'); if (!next) return;

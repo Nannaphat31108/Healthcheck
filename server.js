@@ -3,7 +3,6 @@
      DATABASE_URL     Postgres connection string (required)
      ADMIN_USERNAME   admin account created/updated on start (optional)
      ADMIN_PASSWORD   password for that admin (optional, min 8 chars)
-     REGISTER_CODE    if set, teachers must enter this code to self-register
      PORT             default 3000
 */
 const path = require('path');
@@ -83,7 +82,11 @@ async function startSession(res, userId) {
   await q('UPDATE users SET last_login_at = now() WHERE id = $1', [userId]);
   setSessionCookie(res, token, SESSION_DAYS * 86400);
 }
-const publicUser = (u) => ({ id: u.id, username: u.username, displayName: u.display_name, role: u.role });
+// participants are stored as username "code:XXXXXXXX"; shown as XXXX-XXXX
+const fmtCode = (username) => { const c = String(username).slice(5); return c.slice(0, 4) + '-' + c.slice(4); };
+const isCodeUser = (u) => String(u.username).startsWith('code:');
+const label = (u) => isCodeUser(u) ? fmtCode(u.username) : (u.display_name || u.username);
+const publicUser = (u) => ({ id: u.id, username: isCodeUser(u) ? fmtCode(u.username) : u.username, displayName: label(u), role: u.role, isCode: isCodeUser(u) });
 const USERNAME_RE = /^[a-z0-9._-]{3,32}$/;
 
 // tiny in-memory throttle for login/register
@@ -132,21 +135,25 @@ const needUser = (req, res, next) => req.user ? next() : res.status(401).json({ 
 const needAdmin = (req, res, next) => req.user?.role === 'admin' ? next() : res.status(403).json({ error: 'สำหรับผู้ดูแลระบบเท่านั้น' });
 
 app.get('/api/health', ah(async (req, res) => { await q('SELECT 1'); res.json({ ok: true }); }));
-app.get('/api/config', (req, res) => res.json({ registerNeedsCode: !!process.env.REGISTER_CODE }));
+/* ---------- anonymous participant codes ----------
+   Participants never register and no name or e-mail is stored. The researcher
+   generates random codes in the admin page and hands one to each teacher, who
+   logs in with that code only (research-ethics requirement: no identification). */
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I
+const normCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function newCode() {
+  const bytes = crypto.randomBytes(8);
+  return Array.from(bytes, b => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
+}
 
-app.post('/api/register', ah(async (req, res) => {
-  if (throttled('reg:' + req.ip)) return res.status(429).json({ error: 'ลองใหม่อีกครั้งภายหลัง' });
-  const username = String(req.body.username || '').trim().toLowerCase();
-  const password = String(req.body.password || '');
-  const displayName = String(req.body.displayName || '').trim().slice(0, 80);
-  if (process.env.REGISTER_CODE && req.body.code !== process.env.REGISTER_CODE) return res.status(403).json({ error: 'รหัสลงทะเบียนไม่ถูกต้อง' });
-  if (!USERNAME_RE.test(username)) return res.status(400).json({ error: 'ชื่อผู้ใช้ต้องเป็น a-z, 0-9, . _ - ยาว 3–32 ตัว' });
-  if (password.length < 8) return res.status(400).json({ error: 'รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร' });
-  const hash = await bcrypt.hash(password, 10);
-  const r = await q(`INSERT INTO users (username, password_hash, display_name) VALUES ($1,$2,$3) ON CONFLICT (username) DO NOTHING RETURNING *`, [username, hash, displayName || username]);
-  if (!r.rows[0]) return res.status(409).json({ error: 'ชื่อผู้ใช้นี้ถูกใช้แล้ว' });
-  await startSession(res, r.rows[0].id);
-  res.json({ user: publicUser(r.rows[0]) });
+app.post('/api/login-code', ah(async (req, res) => {
+  if (throttled('code:' + req.ip)) return res.status(429).json({ error: 'พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอ 15 นาที' });
+  const code = normCode(req.body.code);
+  const r = code.length === 8 ? await q(`SELECT * FROM users WHERE role = 'teacher' AND username = $1`, ['code:' + code]) : { rows: [] };
+  const u = r.rows[0];
+  if (!u) return res.status(401).json({ error: 'ไม่พบรหัสผู้เข้าร่วมนี้ กรุณาตรวจสอบรหัสที่ได้รับจากผู้วิจัย' });
+  await startSession(res, u.id);
+  res.json({ user: publicUser(u) });
 }));
 
 app.post('/api/login', ah(async (req, res) => {
@@ -213,14 +220,38 @@ app.get('/api/admin/users', needUser, needAdmin, ah(async (req, res) => {
   const r = await q(`SELECT u.id, u.username, u.display_name, u.role, u.created_at, u.last_login_at,
       COUNT(e.id)::int AS entry_count, MAX(e.updated_at) AS last_entry_at,
       COALESCE(json_agg(json_build_object('week', e.week, 'kind', e.kind, 'session', e.session)) FILTER (WHERE e.id IS NOT NULL), '[]') AS done
-    FROM users u LEFT JOIN entries e ON e.user_id = u.id GROUP BY u.id ORDER BY u.role DESC, u.created_at`);
-  res.json({ users: r.rows });
+    FROM users u LEFT JOIN entries e ON e.user_id = u.id GROUP BY u.id ORDER BY u.role DESC, u.created_at, u.id`);
+  res.json({ users: r.rows.map(u => ({ ...u, display_name: label(u), code: isCodeUser(u) ? fmtCode(u.username) : null })) });
 }));
 
+// generate N anonymous participant codes
+app.post('/api/admin/codes', needUser, needAdmin, ah(async (req, res) => {
+  const n = Math.max(1, Math.min(200, parseInt(req.body.count, 10) || 0));
+  const made = [];
+  for (let tries = 0; made.length < n && tries < n * 5; tries++) {
+    const code = newCode();
+    const r = await q(`INSERT INTO users (username, password_hash, display_name, role) VALUES ($1, '!', '', 'teacher') ON CONFLICT (username) DO NOTHING RETURNING id`, ['code:' + code]);
+    if (r.rows[0]) made.push(code.slice(0, 4) + '-' + code.slice(4));
+  }
+  res.json({ codes: made });
+}));
+
+// printable/downloadable list of all participant codes (no personal data)
+app.get('/api/admin/codes.csv', needUser, needAdmin, ah(async (req, res) => {
+  const r = await q(`SELECT u.username, u.created_at, u.last_login_at, COUNT(e.id)::int AS n FROM users u LEFT JOIN entries e ON e.user_id = u.id
+    WHERE u.username LIKE 'code:%' GROUP BY u.id ORDER BY u.created_at, u.id`);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="participant-codes-${new Date().toISOString().slice(0, 10)}.csv"`);
+  res.send('﻿' + [['ลำดับ', 'รหัสผู้เข้าร่วม', 'สร้างเมื่อ', 'เข้าใช้ล่าสุด', 'จำนวนบันทึก'],
+    ...r.rows.map((u, i) => [i + 1, fmtCode(u.username), new Date(u.created_at).toISOString().slice(0, 10), u.last_login_at ? new Date(u.last_login_at).toISOString().slice(0, 10) : '', u.n])]
+    .map(row => row.map(csvCell).join(',')).join('\r\n'));
+}));
+
+// researcher/admin accounts (username + password)
 app.post('/api/admin/users', needUser, needAdmin, ah(async (req, res) => {
   const username = String(req.body.username || '').trim().toLowerCase();
   const password = String(req.body.password || '');
-  const role = req.body.role === 'admin' ? 'admin' : 'teacher';
+  const role = 'admin';
   if (!USERNAME_RE.test(username)) return res.status(400).json({ error: 'ชื่อผู้ใช้ต้องเป็น a-z, 0-9, . _ - ยาว 3–32 ตัว' });
   if (password.length < 8) return res.status(400).json({ error: 'รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร' });
   const r = await q(`INSERT INTO users (username, password_hash, display_name, role) VALUES ($1,$2,$3,$4) ON CONFLICT (username) DO NOTHING RETURNING id`,
@@ -284,8 +315,8 @@ const KIND_TH = { a1: 'กิจกรรมที่ 1', a2: 'สะท้อ�
 app.get('/api/admin/export.csv', needUser, needAdmin, ah(async (req, res) => {
   const params = [], where = req.query.user ? (params.push(+req.query.user), 'WHERE u.id = $1') : '';
   const r = await q(`SELECT e.*, u.username, u.display_name FROM entries e JOIN users u ON u.id = e.user_id ${where} ORDER BY u.username, e.week, e.kind, e.session`, params);
-  const head = ['username', 'ชื่อที่แสดง', 'สัปดาห์', 'ประเภท', 'ครั้งที่', 'ชื่อกิจกรรม', 'เนื้อหา', 'บันทึกครั้งแรก', 'แก้ไขล่าสุด'];
-  const rows = r.rows.map(e => [e.username, e.display_name, e.week, KIND_TH[e.kind], e.session || '', e.title, entryText(e),
+  const head = ['รหัสผู้เข้าร่วม', 'สัปดาห์', 'ประเภท', 'ครั้งที่', 'ชื่อกิจกรรม', 'เนื้อหา', 'บันทึกครั้งแรก', 'แก้ไขล่าสุด'];
+  const rows = r.rows.map(e => [label(e), e.week, KIND_TH[e.kind], e.session || '', e.title, entryText(e),
     new Date(e.created_at).toISOString(), new Date(e.updated_at).toISOString()]);
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="emotion-care-${req.query.user ? 'user-' + (+req.query.user) : 'all'}-${new Date().toISOString().slice(0, 10)}.csv"`);
@@ -293,7 +324,7 @@ app.get('/api/admin/export.csv', needUser, needAdmin, ah(async (req, res) => {
 }));
 
 app.get('/api/admin/export.json', needUser, needAdmin, ah(async (req, res) => {
-  const users = (await q('SELECT id, username, display_name, role, created_at, last_login_at FROM users ORDER BY id')).rows;
+  const users = (await q('SELECT id, username, display_name, role, created_at, last_login_at FROM users ORDER BY id')).rows.map(u => ({ id: u.id, participant: label(u), role: u.role, created_at: u.created_at, last_login_at: u.last_login_at }));
   const entries = (await q('SELECT * FROM entries ORDER BY user_id, week, kind, session')).rows;
   res.setHeader('Content-Disposition', `attachment; filename="emotion-care-all-${new Date().toISOString().slice(0, 10)}.json"`);
   res.json({ exportedAt: new Date().toISOString(), users, entries });

@@ -19,8 +19,6 @@ services:
         sync: false
       - key: ADMIN_PASSWORD   # รหัสผ่านแอดมิน อย่างน้อย 8 ตัวอักษร
         sync: false
-      - key: REGISTER_CODE    # รหัสลงทะเบียนสำหรับครู (เว้นว่าง = ใครก็สมัครได้)
-        sync: false
 
 databases:
   - name: dulae-db

@@ -1208,3 +1208,49 @@ body.on-login .mainnav, body.on-login .top-icons { visibility: hidden; }
 .st-mirror .bm-label::after { content: none !important; }
 .plate-pic { max-width: 300px; margin: 6px auto 4px; background: radial-gradient(circle at 50% 30%, #fffaf0, #fbefdc 70%); border-radius: 16px; padding: 8px 12px; animation: rise .6s cubic-bezier(.3, 1.4, .5, 1); }
 .st-thumb { background: radial-gradient(circle at 50% 30%, #fffaf0, #fbefdc 70%); }
+
+/* ---------- anonymous code login + admin codes ---------- */
+.auth-h { display: flex; gap: 8px; align-items: center; font-size: 1.2rem; }
+.auth-help { margin: 0; color: var(--ink-2); font-size: .92rem; }
+.code-input { font-family: 'IBM Plex Sans Thai', monospace; font-size: 1.8rem !important; letter-spacing: .25em; text-align: center; text-transform: uppercase; padding: 14px !important; }
+.privacy-note { display: flex; gap: 10px; background: #f4f8ea; border: 1.5px solid #d3e2ad; border-radius: 14px; padding: 10px 14px; margin-top: 16px; font-size: .85rem; }
+.privacy-note .ico { color: #6b8b40; flex: none; margin-top: 2px; }
+.privacy-note p { margin: 2px 0 0; color: var(--ink-2); }
+.admin-login { margin-top: 14px; border-top: 1.5px dashed var(--line); padding-top: 10px; }
+.admin-login summary { cursor: pointer; color: var(--ink-2); font-size: .9rem; }
+.admin-login .auth-form { margin-top: 10px; }
+.code-txt { font-family: 'IBM Plex Sans Thai', monospace; letter-spacing: .12em; font-weight: 600; }
+.gen-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.gen-row label { display: flex; gap: 8px; align-items: center; font-family: var(--font-h); }
+.gen-row input { width: 90px; border: 1.5px solid #e6d7c4; border-radius: 10px; padding: 8px 10px; }
+.code-out { margin-top: 14px; background: #fffaf0; border: 1.5px dashed #e0a85a; border-radius: 16px; padding: 12px 14px; }
+.co-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.co-head b { margin-right: auto; font-family: var(--font-h); }
+.code-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 16px; margin: 0; padding-left: 26px; }
+.code-grid li { font-size: 1.1rem; }
+.admin-accts summary { list-style: none; cursor: pointer; }
+.admin-accts summary h3 { margin: 0; }
+.admin-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.admin-list li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.admin-list small { color: var(--ink-2); margin-right: auto; }
+.new-user { grid-template-columns: 1fr 1fr auto; }
+
+/* ---------- library: framework + practice details ---------- */
+.flow3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+.flow3 > div { background: var(--t2, #fbf0cf); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; position: relative; }
+.flow3 span { width: 26px; height: 26px; border-radius: 50%; background: #a9663f; color: #fff; display: grid; place-items: center; font-family: var(--font-h); }
+.flow3 b { font-family: var(--font-h); font-size: 1.05rem; }
+.flow3 small { color: var(--ink-2); }
+.flow3 em { font-style: normal; font-size: .8rem; color: #a9663f; }
+.flow3 > div:nth-child(1) { background: #eef2fb; } .flow3 > div:nth-child(2) { background: #fbeef0; } .flow3 > div:nth-child(3) { background: #fcf3e2; }
+ol.how { padding-left: 22px; display: grid; gap: 6px; }
+ol.how ul { margin-top: 4px; }
+.practice { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 10px 0; }
+.practice > div { background: #f6f9ec; border: 1.5px solid #dde8c4; border-radius: 16px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+.practice b { font-family: var(--font-h); }
+.practice small { color: #6b8b40; font-size: .8rem; }
+.practice ol { padding-left: 20px; margin: 4px 0; font-size: .92rem; display: grid; gap: 3px; }
+.practice .btn { justify-self: start; margin-top: 4px; }
+.flash-tool { box-shadow: 0 0 0 4px #f2cf86, var(--shadow); transition: box-shadow .3s; }
+@media (max-width: 720px) { .flow3 { grid-template-columns: 1fr; } }
+.br-note.privacy { border-left-color: #8aa55a; background: #f4f8ea; margin-top: 6px; }

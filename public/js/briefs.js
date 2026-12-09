@@ -53,6 +53,7 @@
         <p class="br-intro">${b.intro}</p>
         <ol class="br-steps">${b.steps.map(([t, d], i) => `<li><span class="br-n">${i + 1}</span><span><b>ขั้นตอนที่ ${i + 1} ${t}</b><br>${d}</span></li>`).join('')}</ol>
         <p class="br-note"><b>หมายเหตุ:</b> ${note}</p>
+        <p class="br-note privacy">🔒 เพื่อรักษาความเป็นส่วนตัว ไม่ต้องระบุชื่อจริงของตนเอง เด็ก หรือโรงเรียนในคำตอบ</p>
       </div>
     </details>`;
   };

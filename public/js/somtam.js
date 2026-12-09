@@ -87,7 +87,7 @@
           ${EC.briefFor('w1a1')}
           ${EC.stepTrack(['เลือกความรู้สึก', 'สังเกตสัญญาณในร่างกาย', 'คลุกความรู้สึก', 'ทบทวนความรู้สึก'])}
           <section class="step-card" data-step="0">
-            <h2 class="step-h">ช่วงการสอนที่ผ่านมา คุณรู้สึกอย่างไรบ้าง?</h2>
+            <h2 class="step-h">การสอนในช่วงสัปดาห์ที่ผ่านมา คุณรู้สึกอย่างไรบ้าง?</h2>
             <p class="step-sub">แตะการ์ดความรู้สึก แล้ววัตถุดิบจะถูกโยนลงครก (เลือกได้หลายข้อ)</p>
             <div class="bq-mirror st-mirror" aria-live="polite"><div class="bm-svg"></div><span class="bm-label"></span></div>
             <div class="emo-grid">${cards}</div>
