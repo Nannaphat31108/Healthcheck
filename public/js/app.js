@@ -251,22 +251,23 @@
     return `<div class="auth">
       <div class="auth-art">${EC.art.teacher()}<h2>ดูแลอารมณ์ครู</h2><p>โปรแกรมออนไลน์ 8 สัปดาห์<br>เสริมทักษะการกำกับอารมณ์สำหรับครูผู้สอนเด็กออทิสติก</p></div>
       <div class="auth-card panel">
-        <form id="codeForm" class="auth-form">
-          <h3 class="auth-h">${EC.icon('user')} เข้าสู่ระบบด้วยรหัสผู้เข้าร่วม</h3>
-          <p class="auth-help">กรอกรหัสที่ได้รับจากผู้วิจัย เช่น <b>K7PM-3QXA</b> หรือ <b>T001-K7PM</b><br><small>ยังไม่มีรหัส? กรุณาติดต่อผู้วิจัย</small></p>
-          <input name="code" class="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="รหัสผู้เข้าร่วม" aria-label="รหัสผู้เข้าร่วม" required>
+        <form id="loginForm" class="auth-form">
+          <h3 class="auth-h">${EC.icon('user')} เข้าสู่ระบบ</h3>
+          <p class="auth-help">กรอกชื่อผู้ใช้และรหัสผ่านที่ได้รับจากผู้วิจัย เช่น ชื่อผู้ใช้ <b>AAA1</b><br><small>ยังไม่มีบัญชีหรือลืมรหัสผ่าน? กรุณาติดต่อผู้วิจัย</small></p>
+          <label>ชื่อผู้ใช้<input name="username" class="login-in" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="เช่น AAA1" required></label>
+          <label>รหัสผ่าน<input name="password" class="login-in" type="password" inputmode="numeric" autocomplete="current-password" placeholder="รหัสผ่าน" required></label>
+          <label class="show-pw"><input type="checkbox" id="showPw"> แสดงรหัสผ่าน</label>
           <p class="auth-err" role="alert"></p>
           <button class="btn brown full" type="submit">เข้าสู่ระบบ ${EC.icon('arrow')}</button>
         </form>
-        <div class="privacy-note">${EC.icon('eye')}<div><b>การรักษาความเป็นส่วนตัว</b><p>ระบบไม่เก็บชื่อ อีเมล หรือข้อมูลที่ระบุตัวตนของคุณ ข้อมูลทั้งหมดเชื่อมกับรหัสผู้เข้าร่วมเท่านั้น และใช้เพื่อการวิจัยตามหลักจริยธรรมการวิจัย
-          <br><b>กรุณาอย่าระบุชื่อจริง</b> ของตนเอง เด็ก หรือโรงเรียน ในบันทึก · หากลืมรหัส กรุณาติดต่อผู้วิจัย</p></div></div>
+        <div class="privacy-note">${EC.icon('eye')}<div><b>การรักษาความเป็นส่วนตัว</b><p>ระบบไม่เก็บชื่อ อีเมล หรือข้อมูลที่ระบุตัวตนของคุณ ข้อมูลทั้งหมดเชื่อมกับชื่อผู้ใช้ที่ผู้วิจัยกำหนดเท่านั้น และใช้เพื่อการวิจัยตามหลักจริยธรรมการวิจัย
+          <br><b>กรุณาอย่าระบุชื่อจริง</b> ของตนเอง เด็ก หรือโรงเรียน ในบันทึก</p></div></div>
         <details class="admin-login">
-          <summary>สำหรับผู้วิจัย / ผู้ดูแลระบบ</summary>
-          <form id="loginForm" class="auth-form">
-            <label>ชื่อผู้ใช้<input name="username" autocomplete="username" required></label>
-            <label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label>
+          <summary>เข้าสู่ระบบด้วยรหัสผู้เข้าร่วม (ถ้าได้รับเป็นรหัสชุดเดียว)</summary>
+          <form id="codeForm" class="auth-form">
+            <input name="code" class="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="รหัสผู้เข้าร่วม" aria-label="รหัสผู้เข้าร่วม" required>
             <p class="auth-err" role="alert"></p>
-            <button class="btn ghost full" type="submit">เข้าสู่ระบบผู้ดูแล ${EC.icon('arrow')}</button>
+            <button class="btn ghost full" type="submit">เข้าสู่ระบบด้วยรหัส ${EC.icon('arrow')}</button>
           </form>
         </details>
       </div>
@@ -295,7 +296,8 @@
     });
     submit(EC.$('#codeForm'), '/api/login-code');
     submit(EC.$('#loginForm'), '/api/login');
-    setTimeout(() => codeIn.focus(), 100);
+    EC.$('#showPw').addEventListener('change', e => { EC.$('#loginForm [name=password]').type = e.target.checked ? 'text' : 'password'; });
+    setTimeout(() => EC.$('#loginForm [name=username]').focus(), 100);
   }
 
   /* ---------- admin ---------- */
@@ -358,7 +360,8 @@
             <td>${u.entry_count}</td><td><small>${fmt(u.last_login_at)}</small></td>
             <td class="acts"><a class="btn sm soft" href="#/admin/user/${u.id}">ดูบันทึก</a>
               <a class="btn sm ghost" href="/api/admin/export.csv?user=${u.id}" title="ดาวน์โหลด CSV">${EC.icon('download')}</a>
-              <button type="button" class="btn sm ghost danger" data-deluser="${u.id}" data-name="${EC.esc(u.display_name)}" title="ลบรหัสนี้">${EC.icon('trash')}</button></td>
+              ${u.code ? "" : `<button type="button" class="btn sm ghost" data-reset="${u.id}" data-name="${EC.esc(u.display_name)}" title="ตั้งรหัสผ่านใหม่">${EC.icon("refresh")}</button>`}
+              <button type="button" class="btn sm ghost danger" data-deluser="${u.id}" data-name="${EC.esc(u.display_name)}" title="ลบผู้ใช้นี้">${EC.icon('trash')}</button></td>
           </tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">ยังไม่มีรหัสผู้เข้าร่วม — สร้างรหัสได้ด้านบน</p>'}
       </section>
       <details class="panel mt admin-accts"><summary><h3>${EC.icon('user')} บัญชีผู้วิจัย / ผู้ดูแลระบบ (${admins.length})</h3></summary>
@@ -430,7 +433,7 @@
       catch (ex) { EC.toast(EC.esc(ex.message), 'err'); }
     });
     EC.$$('[data-reset]').forEach(b => b.addEventListener('click', async () => {
-      const pw = prompt(`ตั้งรหัสผ่านใหม่ให้ @${b.dataset.name} (อย่างน้อย 8 ตัวอักษร)`);
+      const pw = prompt(`ตั้งรหัสผ่านใหม่ให้ ${b.dataset.name} (อย่างน้อย 6 ตัวอักษร)`);
       if (!pw) return;
       try { await EC.api('POST', `/api/admin/users/${b.dataset.reset}/password`, { password: pw }); EC.toast('ตั้งรหัสผ่านใหม่แล้ว ✓', 'ok'); }
       catch (ex) { EC.toast(EC.esc(ex.message), 'err'); }
@@ -474,7 +477,7 @@
     menu.innerHTML = `<div class="um-head">${EC.user.isCode ? `<small>รหัสผู้เข้าร่วม</small><b class="code-txt">${EC.esc(EC.user.displayName)}</b>` : `<b>${EC.esc(EC.user.displayName)}</b><small>@${EC.esc(EC.user.username)}</small>`}</div>
       ${EC.user.role === 'admin' ? `<a href="#/admin">${EC.icon('chart')} หน้าผู้ดูแลระบบ</a>` : ''}
       <a href="#/journal">${EC.icon('book')} บันทึกของฉัน</a>
-      ${EC.user.isCode ? '' : `<button type="button" id="umPw">${EC.icon('gear')} เปลี่ยนรหัสผ่าน</button>`}
+      ${EC.user.isCode || EC.user.role !== 'admin' ? '' : `<button type="button" id="umPw">${EC.icon('gear')} เปลี่ยนรหัสผ่าน</button>`}
       <button type="button" id="umOut">${EC.icon('back')} ออกจากระบบ</button>`;
     menu.hidden = !menu.hidden;
     EC.$('#umOut').onclick = async () => { await EC.api('POST', '/api/logout', {}).catch(() => {}); await EC.setUser(null); updateUserUI(); menu.hidden = true; location.hash = '#/login'; };

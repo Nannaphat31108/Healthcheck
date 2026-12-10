@@ -1272,3 +1272,7 @@ ol.how ul { margin-top: 4px; }
 .chk-line input { width: 18px; height: 18px; accent-color: #a9663f; }
 .code-input { font-size: 1.5rem !important; letter-spacing: .12em; }
 @media (max-width: 720px) { .gen-grid { grid-template-columns: 1fr 1fr; } }
+
+.login-in { font-size: 1.15rem !important; padding: 12px 14px !important; }
+.show-pw { display: flex !important; flex-direction: row; gap: 6px; align-items: center; font-family: var(--font-b) !important; font-size: .9rem; color: var(--ink-2); }
+.show-pw input { width: 16px; height: 16px; }

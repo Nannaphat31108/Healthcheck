@@ -23,6 +23,22 @@ const q = (text, params) => pool.query(text, params);
 const SESSION_DAYS = 30;
 const COOKIE = 'ec_sid';
 
+/* One-time seed of the researcher's participant accounts:
+   AAA1 / 000001 … AAA45 / 000045. Runs once (marker in app_meta), so accounts
+   the admin deletes later are not recreated on restart. */
+async function seedParticipants() {
+  await q(`CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  const done = await q(`SELECT 1 FROM app_meta WHERE key = 'seed_aaa_1_45'`);
+  if (done.rows[0]) return;
+  for (let i = 1; i <= 45; i++) {
+    const name = 'AAA' + i, pw = String(i).padStart(6, '0');
+    await q(`INSERT INTO users (username, password_hash, display_name, role) VALUES ($1, $2, $3, 'teacher') ON CONFLICT (username) DO NOTHING`,
+      [name.toLowerCase(), await bcrypt.hash(pw, 10), name]);
+  }
+  await q(`INSERT INTO app_meta (key, value) VALUES ('seed_aaa_1_45', 'AAA1-AAA45')`);
+  console.log('seeded participant accounts AAA1–AAA45');
+}
+
 async function migrate() {
   await q(`
     CREATE TABLE IF NOT EXISTS users (
@@ -54,6 +70,7 @@ async function migrate() {
     CREATE INDEX IF NOT EXISTS entries_user_idx ON entries(user_id);
   `);
   await q('DELETE FROM sessions WHERE expires_at < now()');
+  await seedParticipants();
   const u = process.env.ADMIN_USERNAME, p = process.env.ADMIN_PASSWORD;
   if (u && p) {
     if (p.length < 8) console.warn('ADMIN_PASSWORD must be at least 8 characters — admin not created');
@@ -291,7 +308,7 @@ app.post('/api/admin/users', needUser, needAdmin, ah(async (req, res) => {
 
 app.post('/api/admin/users/:id/password', needUser, needAdmin, ah(async (req, res) => {
   const pw = String(req.body.password || '');
-  if (pw.length < 8) return res.status(400).json({ error: 'รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร' });
+  if (pw.length < 6) return res.status(400).json({ error: 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร' });
   await q('UPDATE users SET password_hash = $1 WHERE id = $2', [await bcrypt.hash(pw, 10), +req.params.id]);
   await q('DELETE FROM sessions WHERE user_id = $1', [+req.params.id]);
   res.json({ ok: true });
